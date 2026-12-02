@@ -22,7 +22,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="assets/maisons-saint-jerome.webp">
 
 <script type="application/ld+json">
 {
@@ -66,17 +65,20 @@
 }
 </script>
 
+<link rel="stylesheet" href="assets/vendor/leaflet.css">
 <style>
 :root{
   --or:#C4A47E; --or-clair:#D9B88F; --or-pale:#EDE0CC;
-  --noir:#141414; --noir-2:#1A1A1A;
+  --noir:#111; --noir-2:#1A1A1A;
   --creme:#FAF7F4; --creme-2:#F5EFE6; --ligne:#E8E0D6;
-  --texte:#1A1A1A; --gris:#6b665f; --blanc:#fff;
+  --texte:#1A1A1A; --gris:#6b665f;
   --titre:"Montserrat", system-ui, sans-serif;
   --corps:"Inter", system-ui, sans-serif;
   --accent:"Playfair Display", Georgia, serif;
   --ease:cubic-bezier(.22,1,.36,1);
+  --ease-io:cubic-bezier(.77,0,.18,1);
   --r:20px;
+  --dur:9000ms;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
@@ -86,200 +88,378 @@ body{font-family:var(--corps);color:var(--texte);background:var(--creme);line-he
 img{max-width:100%;display:block}
 a{color:inherit;text-decoration:none}
 button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
-.wrap{width:100%;max-width:1200px;margin:0 auto;padding:0 28px}
-.eyebrow{display:inline-flex;align-items:center;gap:10px;font-family:var(--titre);font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--or)}
+.wrap{width:100%;max-width:1240px;margin:0 auto;padding:0 28px}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-family:var(--titre);font-size:11px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--or)}
 .eyebrow::before{content:"";width:22px;height:1px;background:currentColor}
-h1,h2,h3{font-family:var(--titre);font-weight:700;letter-spacing:-.02em;line-height:1.08}
+h1,h2,h3{font-family:var(--titre);font-weight:700;letter-spacing:-.02em;line-height:1.06}
 em.a{font-family:var(--accent);font-style:italic;font-weight:500;color:var(--or);letter-spacing:0}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hp{display:none}
 
 /* ---------- Header ---------- */
-.top{position:fixed;inset:0 0 auto;z-index:50;transition:background .5s var(--ease),padding .5s var(--ease),box-shadow .5s;padding:22px 0}
-.top.scrolled{background:rgba(20,20,20,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:12px 0;box-shadow:0 1px 0 rgba(255,255,255,.06)}
-.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.top{position:fixed;inset:0 0 auto;z-index:60;padding:22px 0;transition:background .5s var(--ease),padding .5s var(--ease)}
+.top.scrolled{background:rgba(17,17,17,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:12px 0}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;max-width:1400px}
 .brand{color:#fff;line-height:1.1;white-space:nowrap}
-.brand b{font-family:var(--titre);font-weight:700;font-size:17px;letter-spacing:.01em;display:block}
+.brand b{font-family:var(--titre);font-weight:700;font-size:17px;display:block}
 .brand span{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--or)}
+.nav{display:flex;gap:6px;padding:5px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.nav button,.nav a{font-family:var(--titre);font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.7);padding:9px 16px;border-radius:999px;transition:all .4s var(--ease)}
+.nav button:hover,.nav a:hover{color:#fff}
+.nav button.on{background:#fff;color:var(--noir)}
 .top-cta{display:flex;align-items:center;gap:10px}
 .pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;font-family:var(--titre);font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:12px 20px;transition:all .35s var(--ease);white-space:nowrap}
-.pill-ghost{color:#fff;border:1px solid rgba(255,255,255,.22)}
+.pill-ghost{color:#fff;border:1px solid rgba(255,255,255,.25)}
 .pill-ghost:hover{border-color:var(--or);color:var(--or)}
 .pill-or{background:var(--or);color:#fff}
 .pill-or:hover{background:var(--or-clair);transform:translateY(-1px)}
 .pill svg{width:14px;height:14px}
 
-/* ---------- Hero ---------- */
-.hero{position:relative;min-height:100svh;display:flex;align-items:center;color:#fff;overflow:hidden;background:var(--noir);padding:120px 0 70px}
-.hero-bg{position:absolute;inset:-4%;background:url("assets/maisons-saint-jerome.webp") center 60%/cover;transform:scale(1.08);animation:kb 22s var(--ease) forwards;will-change:transform}
-@keyframes kb{to{transform:scale(1)}}
-.hero::after{content:"";position:absolute;inset:0;background:
-  linear-gradient(100deg,rgba(14,14,14,.96) 0%,rgba(14,14,14,.88) 42%,rgba(14,14,14,.55) 100%),
-  linear-gradient(0deg,rgba(14,14,14,.8),transparent 40%)}
-.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.05fr .95fr;gap:64px;align-items:center}
-.hero h1{font-size:clamp(2.5rem,5.2vw,4.4rem);margin:22px 0 22px;font-weight:800}
-.hero h1 em.a{font-size:1.04em}
-.lead{font-size:1.08rem;color:rgba(255,255,255,.72);max-width:520px;line-height:1.7}
-.checks{list-style:none;margin:30px 0 36px;display:grid;gap:12px}
-.checks li{display:flex;gap:12px;align-items:center;color:rgba(255,255,255,.86);font-size:.98rem}
-.checks li::before{content:"";flex:none;width:20px;height:20px;border-radius:50%;background:var(--or) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/12px no-repeat}
-.agent{display:flex;align-items:center;gap:14px;padding:10px 20px 10px 10px;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:rgba(255,255,255,.04);width:fit-content;backdrop-filter:blur(6px)}
-.agent img{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--or)}
-.agent b{display:block;font-family:var(--titre);font-size:14px}
-.agent span{font-size:12px;color:rgba(255,255,255,.55)}
+/* =====================================================
+   HERO — slider plein écran 3 univers
+   ===================================================== */
+.stage{position:relative;height:100vh;height:100svh;min-height:640px;overflow:hidden;background:#0b0b0b;color:#fff}
+.slide{position:absolute;inset:0;visibility:hidden;z-index:1}
+.slide.on{visibility:visible;z-index:3}
+.slide.leaving{visibility:visible;z-index:2}
 
-/* ---------- Formulaire multi-étapes ---------- */
-.card{background:#fff;color:var(--texte);border-radius:28px;padding:38px 36px 32px;box-shadow:0 40px 90px -30px rgba(0,0,0,.6);position:relative;overflow:hidden}
-.card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;min-height:28px}
-.card-head small{font-family:var(--titre);font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--or)}
+/* Fond : rideau qui s'ouvre + zoom lent */
+.bg{position:absolute;inset:0;overflow:hidden;clip-path:inset(0 0 0 100%);transition:clip-path 1.25s var(--ease-io)}
+.slide.from-left .bg{clip-path:inset(0 100% 0 0)}
+.slide.on .bg{clip-path:inset(0 0 0 0)}
+.slide.leaving .bg{clip-path:inset(0 0 0 0)}
+.bg .img{position:absolute;inset:0;background-size:cover;background-position:center;transform:scale(1.22);transition:transform 1.6s var(--ease-io)}
+.slide.on .bg .img{transform:scale(1.06);animation:drift calc(var(--dur) + 4s) linear 1.3s forwards}
+.slide.leaving .bg .img{transform:scale(1);filter:brightness(.5);transition:transform 1.25s var(--ease-io),filter 1.25s}
+@keyframes drift{to{transform:scale(1)}}
+.bg::after{content:"";position:absolute;inset:0;pointer-events:none;background:
+  linear-gradient(95deg,rgba(10,10,10,.92) 0%,rgba(10,10,10,.72) 38%,rgba(10,10,10,.25) 70%,rgba(10,10,10,.55) 100%),
+  linear-gradient(0deg,rgba(10,10,10,.85) 0%,transparent 34%),
+  linear-gradient(180deg,rgba(10,10,10,.6) 0%,transparent 22%)}
+/* fine ligne dorée qui balaie l'écran au changement */
+.sweep{position:absolute;top:0;bottom:0;width:2px;background:linear-gradient(transparent,var(--or),transparent);z-index:5;left:100%;opacity:0;pointer-events:none}
+.sweep.go{animation:sweep 1.25s var(--ease-io)}
+.sweep.go.rev{animation-name:sweepr}
+@keyframes sweep{0%{left:100%;opacity:1}100%{left:0;opacity:0}}
+@keyframes sweepr{0%{left:0;opacity:1}100%{left:100%;opacity:0}}
+
+/* Vidéo YouTube en fond (slide 1) */
+.video{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.video iframe{position:absolute;top:50%;left:50%;width:max(100vw,177.78vh);height:max(100vh,56.25vw);transform:translate(-50%,-50%) scale(1.15);border:0;opacity:0;transition:opacity 1.2s}
+.video.ready iframe{opacity:1}
+
+/* Fond investisseur : plan d'architecte + photo si disponible */
+.blueprint{position:absolute;inset:0;background:
+  radial-gradient(ellipse at 70% 40%,rgba(196,164,126,.18),transparent 60%),
+  linear-gradient(rgba(196,164,126,.07) 1px,transparent 1px) 0 0/48px 48px,
+  linear-gradient(90deg,rgba(196,164,126,.07) 1px,transparent 1px) 0 0/48px 48px,
+  #131210}
+.blueprint svg{position:absolute;right:-2%;bottom:0;width:78%;height:auto;max-height:92%;opacity:.85}
+.blueprint svg .dr{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 3.2s var(--ease) .6s}
+.slide.on .blueprint svg .dr{stroke-dashoffset:0}
+
+/* Contenu */
+.inner{position:relative;z-index:4;height:100%;max-width:1400px;margin:0 auto;padding:110px 28px 140px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.85fr) 420px;align-items:center;gap:24px}
+.slide[data-k="vendre"] .inner{grid-template-columns:minmax(0,1.3fr) minmax(0,.4fr) 420px}
+.copy{grid-column:1;max-width:620px}
+.tagline{display:flex;align-items:center;gap:14px;margin-bottom:24px}
+.tagline .num{font-family:var(--titre);font-weight:800;font-size:12px;color:var(--noir);background:var(--or);border-radius:999px;padding:5px 11px;letter-spacing:.08em}
+.copy h1,.copy h2{font-size:clamp(2.3rem,4.1vw,3.9rem);font-weight:800;margin-bottom:20px}
+.ln{display:block;overflow:hidden;padding-bottom:.06em;margin-bottom:-.06em}
+.ln > span{display:inline-block;transform:translateY(110%);transition:transform 1.1s var(--ease)}
+.slide.on .ln > span{transform:none}
+.slide.on .ln:nth-child(1) > span{transition-delay:.55s}
+.slide.on .ln:nth-child(2) > span{transition-delay:.66s}
+.slide.on .ln:nth-child(3) > span{transition-delay:.77s}
+.slide.leaving .ln > span{transform:translateY(-110%);transition:transform .7s var(--ease-io)}
+.fade{opacity:0;transform:translateY(22px);transition:opacity .9s var(--ease),transform 1s var(--ease)}
+.slide.on .fade{opacity:1;transform:none;transition-delay:.9s}
+.slide.on .fade.f2{transition-delay:1.02s}
+.slide.on .fade.f3{transition-delay:1.14s}
+.slide.leaving .fade{opacity:0;transform:translateY(-12px);transition-duration:.5s;transition-delay:0s}
+.copy p.lead{font-size:1.1rem;color:rgba(255,255,255,.75);max-width:520px;line-height:1.7;margin-bottom:30px}
+.copy .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.cta{display:inline-flex;align-items:center;gap:12px;background:var(--or);color:#fff;border-radius:999px;padding:17px 26px;font-family:var(--titre);font-weight:700;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;transition:all .4s var(--ease)}
+.cta:hover{background:#fff;color:var(--noir)}
+.cta svg{width:16px;height:16px;transition:transform .35s var(--ease)}
+.cta:hover svg{transform:translateX(4px)}
+.cta-2{display:inline-flex;align-items:center;gap:10px;color:#fff;font-weight:500;font-size:.95rem;padding:14px 8px;border-bottom:1px solid rgba(255,255,255,.25);transition:border-color .3s}
+.cta-2:hover{border-color:var(--or)}
+.stats{display:flex;gap:34px;margin-top:30px}
+@media (max-height:820px){.stats{display:none}}
+.stats div b{display:block;font-family:var(--titre);font-size:1.5rem;font-weight:800}
+.stats div span{font-size:.78rem;color:rgba(255,255,255,.55);letter-spacing:.04em}
+
+/* Christine détourée */
+.christine{grid-column:2;align-self:end;justify-self:center;position:relative;height:min(60vh,580px);margin-bottom:-140px;pointer-events:none}
+.christine img{height:100%;width:auto;max-width:none;filter:drop-shadow(0 30px 60px rgba(0,0,0,.55));-webkit-mask-image:linear-gradient(to bottom,#000 78%,transparent 99%);mask-image:linear-gradient(to bottom,#000 78%,transparent 99%);opacity:0;transform:translateX(60px) scale(.98);transition:opacity 1.1s var(--ease),transform 1.4s var(--ease)}
+.slide.on .christine img{opacity:1;transform:none;transition-delay:.75s}
+.slide.leaving .christine img{opacity:0;transform:translateX(-40px);transition-duration:.6s;transition-delay:0s}
+.christine .sig{position:absolute;left:-34%;top:30%;background:rgba(17,17,17,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px 16px;white-space:nowrap;opacity:0;transform:translateY(14px);transition:all .9s var(--ease)}
+.slide.on .christine .sig{opacity:1;transform:none;transition-delay:1.3s}
+.christine .sig b{display:block;font-family:var(--titre);font-size:.9rem}
+.christine .sig span{font-size:.74rem;color:var(--or)}
+
+/* Carte interactive (questionnaire) */
+.panel{grid-column:3;background:#fff;color:var(--texte);border-radius:26px;padding:30px 30px 26px;box-shadow:0 50px 100px -30px rgba(0,0,0,.7);position:relative;overflow:hidden;opacity:0;transform:translateY(30px) scale(.98);transition:opacity .9s var(--ease),transform 1.1s var(--ease)}
+.slide.on .panel{opacity:1;transform:none;transition-delay:1s}
+.slide.leaving .panel{opacity:0;transform:translateY(-16px);transition-duration:.5s;transition-delay:0s}
+.p-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;min-height:26px}
+.p-head small{font-family:var(--titre);font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--or)}
 .back{font-size:13px;color:var(--gris);display:inline-flex;align-items:center;gap:6px;opacity:0;pointer-events:none;transition:opacity .3s}
 .back.on{opacity:1;pointer-events:auto}
 .back:hover{color:var(--texte)}
-.bar{height:4px;background:var(--creme-2);border-radius:4px;overflow:hidden;margin-bottom:28px}
-.bar i{display:block;height:100%;width:20%;background:linear-gradient(90deg,var(--or),var(--or-clair));border-radius:4px;transition:width .6s var(--ease)}
+.bar{height:3px;background:var(--creme-2);border-radius:3px;overflow:hidden;margin-bottom:22px}
+.bar i{display:block;height:100%;width:25%;background:linear-gradient(90deg,var(--or),var(--or-clair));transition:width .6s var(--ease)}
 .steps{position:relative;transition:height .5s var(--ease)}
-.step{transition:opacity .45s var(--ease),transform .55s var(--ease)}
-.js .step{position:absolute;inset:0 0 auto;opacity:0;transform:translateX(40px);pointer-events:none;visibility:hidden}
+.step{border:0;transition:opacity .45s var(--ease),transform .55s var(--ease)}
+.js .step{position:absolute;inset:0 0 auto;opacity:0;transform:translateX(36px);pointer-events:none;visibility:hidden}
 .js .step.active{position:relative;opacity:1;transform:none;pointer-events:auto;visibility:visible}
-.js .step.out{transform:translateX(-40px)}
-.step h3{font-size:1.45rem;margin-bottom:6px}
-.step p.sub{color:var(--gris);font-size:.92rem;margin-bottom:22px}
-.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.opts.one{grid-template-columns:1fr}
+.js .step.out{transform:translateX(-36px)}
+.step h3{font-size:1.32rem;margin-bottom:5px;letter-spacing:-.015em}
+.step p.sub{color:var(--gris);font-size:.9rem;margin-bottom:18px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .opt{position:relative}
 .opt input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-.opt label{display:flex;align-items:center;gap:14px;padding:16px 18px;border:1.5px solid var(--ligne);border-radius:16px;cursor:pointer;font-weight:500;font-size:.95rem;transition:all .25s var(--ease);background:#fff;min-height:62px}
-.opt label .ic{flex:none;width:34px;height:34px;border-radius:10px;background:var(--creme-2);display:grid;place-items:center;transition:all .25s}
-.opt label .ic svg{width:18px;height:18px;stroke:var(--or)}
-.opt label:hover{border-color:var(--or);transform:translateY(-2px);box-shadow:0 10px 24px -14px rgba(196,164,126,.7)}
+.opt label{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:14px;border:1.5px solid var(--ligne);border-radius:16px;cursor:pointer;font-weight:600;font-size:.9rem;transition:all .25s var(--ease);background:#fff;height:100%}
+.opt label .ic{width:34px;height:34px;border-radius:10px;background:var(--creme-2);display:grid;place-items:center;transition:all .25s}
+.opt label .ic svg{width:18px;height:18px;stroke:var(--or);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.opt label:hover{border-color:var(--or);transform:translateY(-2px);box-shadow:0 10px 24px -14px rgba(196,164,126,.8)}
 .opt input:checked + label{border-color:var(--or);background:#fffaf3}
 .opt input:checked + label .ic{background:var(--or)}
 .opt input:checked + label .ic svg{stroke:#fff}
 .opt input:focus-visible + label{outline:2px solid var(--or);outline-offset:2px}
-.f{margin-bottom:14px}
-.f label{display:block;font-size:12px;font-weight:600;color:var(--gris);margin-bottom:7px}
-.f input{width:100%;font:inherit;font-size:16px;padding:15px 16px;border:1.5px solid var(--ligne);border-radius:14px;background:var(--creme);outline:none;transition:all .25s;color:var(--texte)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip label{display:inline-block;padding:10px 15px;border:1.5px solid var(--ligne);border-radius:999px;font-size:.86rem;font-weight:500;cursor:pointer;transition:all .25s var(--ease)}
+.chip label:hover{border-color:var(--or)}
+.chip input:checked + label{background:var(--noir-2);border-color:var(--noir-2);color:#fff}
+.chip input:focus-visible + label{outline:2px solid var(--or);outline-offset:2px}
+.f{margin-bottom:11px}
+.f label{display:block;font-size:11.5px;font-weight:600;color:var(--gris);margin-bottom:6px}
+.f input{width:100%;font:inherit;font-size:16px;padding:13px 15px;border:1.5px solid var(--ligne);border-radius:13px;background:var(--creme);outline:none;transition:all .25s;color:var(--texte)}
 .f input:focus{border-color:var(--or);background:#fff;box-shadow:0 0 0 4px rgba(196,164,126,.15)}
 .f input.err{border-color:#c0574a}
-.go{width:100%;margin-top:8px;background:var(--noir-2);color:#fff;border-radius:999px;padding:18px;font-family:var(--titre);font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:10px;transition:all .35s var(--ease)}
+.go{width:100%;margin-top:6px;background:var(--noir-2);color:#fff;border-radius:999px;padding:16px;font-family:var(--titre);font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:10px;transition:all .35s var(--ease)}
 .go:hover{background:var(--or)}
 .go svg{width:16px;height:16px;transition:transform .3s}
 .go:hover svg{transform:translateX(4px)}
 .go[disabled]{opacity:.6;pointer-events:none}
-.fine{font-size:11.5px;color:#9a948b;margin-top:14px;text-align:center;line-height:1.5}
-.fine svg{width:12px;height:12px;vertical-align:-1px;margin-right:4px}
-.done{text-align:center;padding:30px 0 10px}
-.done .ok{width:72px;height:72px;border-radius:50%;background:var(--or);margin:0 auto 22px;display:grid;place-items:center;animation:pop .6s var(--ease)}
-.done .ok svg{width:34px;height:34px}
+.go.alt{background:var(--or)}
+.go.alt:hover{background:var(--noir-2)}
+.fine{font-size:11px;color:#9a948b;margin-top:11px;text-align:center;line-height:1.5}
+.done{text-align:center;padding:20px 0 6px}
+.done .ok{width:64px;height:64px;border-radius:50%;background:var(--or);margin:0 auto 18px;display:grid;place-items:center;animation:pop .6s var(--ease)}
+.done .ok svg{width:30px;height:30px}
 @keyframes pop{from{transform:scale(.4);opacity:0}}
-.hp{display:none}
 
-/* ---------- Bande de confiance ---------- */
-.trust{background:var(--noir-2);color:rgba(255,255,255,.75);border-top:1px solid rgba(255,255,255,.06)}
-.trust .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding-top:30px;padding-bottom:30px}
-.trust div{display:flex;align-items:center;gap:12px;font-size:.88rem}
-.trust b{font-family:var(--titre);color:#fff;display:block;font-size:.95rem}
-.trust svg{flex:none;width:22px;height:22px;stroke:var(--or)}
+/* Budget : double curseur */
+.range-out{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.range-out b{font-family:var(--titre);font-size:1.35rem;font-weight:800}
+.range-out span{font-size:.8rem;color:var(--gris)}
+.dual{position:relative;height:36px;margin:4px 0 6px}
+.dual .track{position:absolute;left:0;right:0;top:16px;height:4px;border-radius:4px;background:var(--creme-2)}
+.dual .fill{position:absolute;top:16px;height:4px;border-radius:4px;background:var(--or)}
+.dual input{position:absolute;inset:0;width:100%;-webkit-appearance:none;appearance:none;background:none;pointer-events:none;height:36px;margin:0}
+.dual input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--or);box-shadow:0 4px 12px rgba(0,0,0,.2);cursor:grab}
+.dual input::-moz-range-thumb{pointer-events:auto;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--or);box-shadow:0 4px 12px rgba(0,0,0,.2);cursor:grab}
+.dual input::-moz-range-track{background:none}
+.match{display:flex;align-items:center;gap:12px;background:var(--creme);border-radius:14px;padding:12px 14px;margin:12px 0 4px;font-size:.88rem}
+.match b{font-family:var(--titre);font-size:1.6rem;font-weight:800;color:var(--or);line-height:1;min-width:1.4em;text-align:center}
+
+/* Calculateur investisseur */
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.calc .f{margin:0}
+.calc .f input{padding:11px 12px;font-size:15px}
+.calc .full{grid-column:1/-1}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px}
+.kpi{background:var(--noir-2);color:#fff;border-radius:14px;padding:12px 10px;text-align:center}
+.kpi b{display:block;font-family:var(--titre);font-size:1.15rem;font-weight:800;color:var(--or-clair)}
+.kpi span{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.kpi.neg b{color:#e58b7f}
+
+/* Contrôles du slider */
+.controls{position:absolute;z-index:8;left:0;right:0;bottom:0;padding:0 28px 26px}
+.controls .in{max-width:1400px;margin:0 auto;display:flex;align-items:flex-end;gap:28px}
+.tabs{display:flex;gap:6px;flex:1;max-width:640px}
+.tab{flex:1;text-align:left;padding:14px 0 0;color:rgba(255,255,255,.5);transition:color .4s;position:relative}
+.tab .tl{display:block;height:2px;background:rgba(255,255,255,.16);border-radius:2px;overflow:hidden;margin-bottom:12px}
+.tab .tl i{display:block;height:100%;width:0;background:var(--or)}
+.tab.on .tl i{animation:fill var(--dur) linear forwards}
+.paused .tab.on .tl i{animation-play-state:paused}
+.stopped .tab.on .tl i{animation:none;width:100%}
+@keyframes fill{to{width:100%}}
+.tab small{font-family:var(--titre);font-size:10.5px;font-weight:700;letter-spacing:.18em;margin-right:8px;color:var(--or)}
+.tab span{font-family:var(--titre);font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.tab.on,.tab:hover{color:#fff}
+.arrows{display:flex;gap:10px}
+.arr{width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.25);display:grid;place-items:center;color:#fff;transition:all .35s var(--ease);background:rgba(0,0,0,.15);backdrop-filter:blur(6px)}
+.arr:hover{background:#fff;color:var(--noir);border-color:#fff}
+.arr svg{width:18px;height:18px}
+.down{position:absolute;z-index:8;left:50%;bottom:24px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;color:rgba(255,255,255,.7);font-family:var(--titre);font-size:10px;font-weight:600;letter-spacing:.26em;text-transform:uppercase}
+.down .ring{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.3);display:grid;place-items:center;position:relative;transition:all .35s var(--ease)}
+.down .ring::before{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid var(--or);animation:ping 2.4s var(--ease) infinite}
+@keyframes ping{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+.down svg{width:16px;height:16px;animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
+.down:hover{color:#fff}.down:hover .ring{background:var(--or);border-color:var(--or)}
+.counter{font-family:var(--titre);font-weight:700;color:#fff;font-size:12px;letter-spacing:.1em;min-width:58px;text-align:right}
+.counter b{font-size:28px;letter-spacing:-.02em}
+.counter span{color:rgba(255,255,255,.4)}
+.sheet-close{display:none}
+
+/* =====================================================
+   CARTE INTERACTIVE DES PROPRIÉTÉS
+   ===================================================== */
+section.pad{padding:120px 0}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;margin-bottom:40px;flex-wrap:wrap}
+.sec-head h2{font-size:clamp(2rem,3.8vw,3.2rem);margin-top:16px}
+.sec-head p{color:var(--gris);max-width:460px}
+.mapsec{background:var(--creme)}
+.filters{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;background:#fff;border:1px solid var(--ligne);border-radius:20px;padding:16px 20px;margin-bottom:18px}
+.filters .grp{display:flex;gap:6px;flex-wrap:wrap}
+.filters .chip label{padding:8px 14px;font-size:.83rem}
+.filters .budget{flex:1;min-width:260px}
+.filters .budget .range-out b{font-size:1rem}
+.filters .budget .dual{margin:0}
+.filters .count{font-family:var(--titre);font-weight:700;font-size:.9rem;white-space:nowrap}
+.filters .count b{color:var(--or);font-size:1.3rem}
+.mapgrid{display:grid;grid-template-columns:1fr 380px;gap:18px;height:640px}
+#map{border-radius:22px;overflow:hidden;background:#e9e4dc;height:100%;z-index:1}
+.list{overflow:auto;display:flex;flex-direction:column;gap:12px;padding-right:4px;scrollbar-width:thin}
+.item{display:grid;grid-template-columns:92px 1fr;gap:14px;background:#fff;border:1.5px solid transparent;border-radius:18px;padding:10px;cursor:pointer;transition:all .3s var(--ease);text-align:left;width:100%}
+.item:hover,.item.hl{border-color:var(--or);transform:translateX(-3px);box-shadow:0 14px 30px -18px rgba(0,0,0,.35)}
+.item .ph{border-radius:12px;min-height:84px;display:grid;place-items:center;position:relative;overflow:hidden}
+.item .ph svg{width:34px;height:34px;stroke:rgba(255,255,255,.9);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.item b{font-family:var(--titre);font-size:1.05rem;font-weight:800;display:block}
+.item .t{display:block;font-size:.88rem;font-weight:600;margin:2px 0}
+.item .m{display:block;font-size:.78rem;color:var(--gris)}
+.empty{padding:40px 20px;text-align:center;color:var(--gris);background:#fff;border-radius:18px}
+.demo{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:.8rem;color:var(--gris);line-height:1.55}
+.demo svg{flex:none;width:16px;height:16px;stroke:var(--or);margin-top:2px}
+.pin{background:var(--noir-2);color:#fff;font-family:var(--titre);font-weight:700;font-size:12px;padding:6px 10px;border-radius:999px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.3);transform:translate(-50%,-50%);display:inline-block;transition:all .25s var(--ease);border:2px solid #fff}
+.pin.plex{background:var(--or)}
+.pin.hl{background:#fff;color:var(--noir);transform:translate(-50%,-50%) scale(1.15);border-color:var(--or)}
+.leaflet-div-icon{background:none;border:0}
+.leaflet-popup-content-wrapper{border-radius:16px;font-family:var(--corps)}
+.leaflet-popup-content{margin:14px 16px}
+.pop b{font-family:var(--titre);font-size:1.05rem}
+.pop a{display:inline-block;margin-top:8px;color:var(--or);font-weight:600}
 
 /* ---------- À propos ---------- */
-section.pad{padding:130px 0}
 .about .wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:90px;align-items:center}
-.photo{position:relative;border-radius:var(--r);overflow:visible}
-.photo img{border-radius:var(--r);width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:center 20%}
+.photo{position:relative}
+.photo img{border-radius:var(--r);width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center 20%}
 .photo::before{content:"";position:absolute;inset:28px -28px -28px 28px;border:1.5px solid var(--or);border-radius:var(--r);z-index:-1}
-.photo .tag{position:absolute;left:-26px;bottom:42px;background:#fff;border-radius:16px;padding:16px 20px;box-shadow:0 24px 50px -24px rgba(0,0,0,.35);display:flex;gap:12px;align-items:center}
-.photo .tag i{width:40px;height:40px;border-radius:12px;background:var(--or);display:grid;place-items:center}
-.photo .tag svg{width:18px;height:18px;stroke:#fff}
-.photo .tag b{font-family:var(--titre);font-size:.9rem;display:block}
-.photo .tag span{font-size:.78rem;color:var(--gris)}
 .about h2{font-size:clamp(2rem,3.6vw,3.1rem);margin:18px 0 22px}
 .about p.txt{color:var(--gris);font-size:1.02rem;line-height:1.85;margin-bottom:16px}
 .about p.txt strong{color:var(--texte);font-weight:600}
-.pillars{display:grid;gap:4px;margin-top:34px;border-top:1px solid var(--ligne)}
-.pillar{display:grid;grid-template-columns:48px 1fr;gap:18px;padding:22px 0;border-bottom:1px solid var(--ligne);transition:padding .4s var(--ease)}
+.pillars{display:grid;margin-top:30px;border-top:1px solid var(--ligne)}
+.pillar{display:grid;grid-template-columns:48px 1fr;gap:18px;padding:20px 0;border-bottom:1px solid var(--ligne);transition:padding .4s var(--ease)}
 .pillar:hover{padding-left:8px}
-.pillar .n{font-family:var(--titre);font-weight:800;font-size:1.05rem;color:var(--or)}
-.pillar h3{font-size:1.08rem;margin-bottom:4px;letter-spacing:-.01em}
+.pillar .n{font-family:var(--titre);font-weight:800;color:var(--or)}
+.pillar h3{font-size:1.06rem;margin-bottom:4px}
 .pillar p{color:var(--gris);font-size:.93rem;line-height:1.65}
 
 /* ---------- FAQ ---------- */
 .faq{background:#fff}
 .faq .wrap{display:grid;grid-template-columns:.8fr 1.2fr;gap:80px;align-items:start}
-.faq h2{font-size:clamp(1.9rem,3.2vw,2.7rem);margin:18px 0 18px}
+.faq h2{font-size:clamp(1.9rem,3.2vw,2.7rem);margin:18px 0}
 .faq .side p{color:var(--gris);margin-bottom:26px}
 .faq .side{position:sticky;top:110px}
 .qa{border-bottom:1px solid var(--ligne)}
-.qa button{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:24px;padding:26px 0;font-family:var(--titre);font-weight:600;font-size:1.08rem;letter-spacing:-.01em;color:var(--texte)}
-.qa button span.pm{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--ligne);position:relative;transition:all .35s var(--ease)}
-.qa button span.pm::before,.qa button span.pm::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:1.5px;background:var(--texte);transform:translate(-50%,-50%);transition:transform .35s var(--ease)}
-.qa button span.pm::after{transform:translate(-50%,-50%) rotate(90deg)}
-.qa.open button span.pm{background:var(--or);border-color:var(--or)}
-.qa.open button span.pm::before,.qa.open button span.pm::after{background:#fff}
-.qa.open button span.pm::after{transform:translate(-50%,-50%) rotate(0)}
+.qa button{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:24px;padding:24px 0;font-family:var(--titre);font-weight:600;font-size:1.06rem;color:var(--texte)}
+.qa .pm{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--ligne);position:relative;transition:all .35s var(--ease)}
+.qa .pm::before,.qa .pm::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:1.5px;background:var(--texte);transform:translate(-50%,-50%);transition:transform .35s var(--ease)}
+.qa .pm::after{transform:translate(-50%,-50%) rotate(90deg)}
+.qa.open .pm{background:var(--or);border-color:var(--or)}
+.qa.open .pm::before,.qa.open .pm::after{background:#fff}
+.qa.open .pm::after{transform:translate(-50%,-50%) rotate(0)}
 .qa .ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--ease)}
 .qa.open .ans{grid-template-rows:1fr}
 .qa .ans > div{overflow:hidden}
-.qa .ans p{color:var(--gris);padding:0 50px 26px 0;line-height:1.8}
+.qa .ans p{color:var(--gris);padding:0 50px 24px 0;line-height:1.8}
 
 /* ---------- CTA final ---------- */
 .final{position:relative;background:var(--noir);color:#fff;text-align:center;overflow:hidden}
-.final::before{content:"";position:absolute;width:700px;height:700px;left:50%;top:-380px;transform:translateX(-50%);background:radial-gradient(circle,rgba(196,164,126,.22),transparent 65%);pointer-events:none}
+.final::before{content:"";position:absolute;width:700px;height:700px;left:50%;top:-380px;transform:translateX(-50%);background:radial-gradient(circle,rgba(196,164,126,.22),transparent 65%)}
 .final .wrap{position:relative}
-.final h2{font-size:clamp(2.1rem,4.4vw,3.6rem);margin:20px auto 20px;max-width:820px}
-.final p{color:rgba(255,255,255,.65);max-width:540px;margin:0 auto 38px}
+.final h2{font-size:clamp(2.1rem,4.4vw,3.6rem);margin:20px auto;max-width:820px}
+.final p{color:rgba(255,255,255,.65);max-width:540px;margin:0 auto 34px}
 .final .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .final .pill{padding:17px 28px;font-size:12.5px}
-
-footer{background:#0d0d0d;color:rgba(255,255,255,.45);font-size:.82rem;padding:30px 0}
+footer{background:#0b0b0b;color:rgba(255,255,255,.45);font-size:.82rem;padding:30px 0}
 footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 footer a:hover{color:var(--or)}
 footer .soc{display:flex;flex-wrap:wrap;gap:10px 18px}
 
-/* ---------- Mobile sticky ---------- */
-.dock{display:none}
-
-/* ---------- Révélations ---------- */
 .rv{opacity:0;transform:translateY(34px);transition:opacity 1s var(--ease),transform 1.1s var(--ease)}
 .rv.in{opacity:1;transform:none}
-.rv.d1{transition-delay:.1s}.rv.d2{transition-delay:.2s}.rv.d3{transition-delay:.3s}
-.hero .rv{transform:translateY(24px)}
+.rv.d1{transition-delay:.1s}.rv.d2{transition-delay:.2s}
 
 @media (prefers-reduced-motion:reduce){
-  *{animation:none!important;transition:none!important}
+  *{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}
   .rv{opacity:1;transform:none}
 }
 
 /* ---------- Responsive ---------- */
+@media (max-width:1240px){
+  .inner,.slide[data-k="vendre"] .inner{grid-template-columns:minmax(0,1fr) 400px;gap:40px}
+  .christine{position:absolute;right:430px;bottom:0;height:50vh;margin:0;opacity:.9}
+  .christine .sig{display:none}
+  .copy{position:relative;z-index:2}
+  .panel{grid-column:2}
+}
 @media (max-width:1000px){
-  .hero .wrap,.about .wrap,.faq .wrap{grid-template-columns:1fr;gap:48px}
-  .hero{padding:110px 0 60px}
-  .trust .wrap{grid-template-columns:1fr 1fr}
+  .nav{display:none}
+  .about .wrap,.faq .wrap{grid-template-columns:1fr;gap:48px}
   .about .photo{max-width:460px}
   .faq .side{position:static}
-  section.pad{padding:96px 0}
+  .mapgrid{grid-template-columns:1fr;height:auto}
+  #map{height:440px}
+  .list{max-height:none;overflow:visible}
+  section.pad{padding:90px 0}
+}
+/* Tablette / mobile : le questionnaire devient un panneau qui glisse du bas */
+@media (max-width:900px){
+  .inner,.slide[data-k="vendre"] .inner{grid-template-columns:1fr;padding:100px 20px 150px;align-items:end}
+  .christine{right:-20px;height:42vh;opacity:.95;z-index:1}
+  .christine img{-webkit-mask-image:linear-gradient(to bottom,#000 60%,transparent 96%);mask-image:linear-gradient(to bottom,#000 60%,transparent 96%)}
+  .bg::after{background:linear-gradient(0deg,rgba(10,10,10,.95) 0%,rgba(10,10,10,.6) 45%,rgba(10,10,10,.35) 100%)}
+  .copy h1,.copy h2{font-size:clamp(2.2rem,9vw,3.2rem)}
+  .copy p.lead{font-size:1rem;margin-bottom:22px;max-width:92%}
+  .stats{display:none}
+  .panel{position:fixed;left:0;right:0;bottom:0;z-index:80;border-radius:26px 26px 0 0;max-height:88svh;overflow:auto;padding:22px 20px 28px;transform:translateY(105%)!important;opacity:1!important;transition:transform .6s var(--ease)!important;visibility:hidden}
+  .slide.sheet{z-index:100}
+  .panel{z-index:10;background:#fff}
+  .slide.sheet .panel{transform:none!important;visibility:visible;box-shadow:0 0 0 100vmax rgba(0,0,0,.55)}
+  .sheet-close{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--creme-2);margin-left:10px}
+  .sheet-close svg{width:16px;height:16px}
+  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:79;opacity:0;pointer-events:none;transition:opacity .4s}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .controls{padding:0 20px 18px}
+  .tab span{display:none}
+  .tab small{margin:0}
+  .counter{display:none}
+  .arr{width:44px;height:44px}
+  .down{display:none}
 }
 @media (max-width:640px){
   .wrap{padding:0 16px}
+  .top{padding:14px 0}
   .top-cta .pill-ghost{display:none}
   .top .pill-or{padding:10px 14px;font-size:11px}
-  .hero{padding:96px 0 40px;min-height:auto}
-  .hero h1{font-size:2.35rem;margin:16px 0}
-  .lead{font-size:1rem}
-  .checks{margin:22px 0 24px}
-  .agent{display:none}
-  .checks{display:none}
   .brand b{font-size:15px}
-  .card{padding:28px 20px 24px;border-radius:22px}
-  .opts{grid-template-columns:1fr}
-  .opt label{min-height:56px;padding:13px 14px}
-  .trust .wrap{grid-template-columns:1fr;gap:16px;padding-top:26px;padding-bottom:26px}
+  .inner,.slide[data-k="vendre"] .inner{padding:90px 16px 140px}
+  .copy .cta-2{display:none}
+  .christine{height:36vh;right:-30px}
+  .opts{grid-template-columns:1fr 1fr}
+  .filters{padding:14px}
+  #map{height:380px}
   .photo::before{inset:16px -10px -14px 16px}
-  .photo .tag{left:12px;bottom:16px}
   .qa .ans p{padding-right:0}
-  section.pad{padding:76px 0}
-  .dock{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:60;gap:8px;transform:translateY(130%);transition:transform .5s var(--ease)}
-  .dock.on{transform:none}
-  .dock a{flex:1;padding:15px 10px;font-size:11.5px;box-shadow:0 14px 30px -10px rgba(0,0,0,.5)}
-  .dock .pill-ghost{background:var(--noir-2);border-color:var(--noir-2)}
-  footer{padding-bottom:96px}
+  section.pad{padding:72px 0}
 }
 </style>
 </head>
@@ -290,171 +470,389 @@ footer .soc{display:flex;flex-wrap:wrap;gap:10px 18px}
     <a href="#" class="brand" aria-label="Christine Duquette, courtier immobilier">
       <b>Christine Duquette</b><span>Courtier immobilier</span>
     </a>
+    <nav class="nav" aria-label="Votre projet">
+      <button type="button" data-go="0" class="on">Vendre</button>
+      <button type="button" data-go="1">Acheter</button>
+      <button type="button" data-go="2">Investir</button>
+      <a href="#carte" data-scroll>Carte</a>
+      <a href="#christine" data-scroll>Christine</a>
+    </nav>
     <div class="top-cta">
       <a class="pill pill-ghost" href="tel:+15144440204">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
         514-444-0204
       </a>
-      <a class="pill pill-or" href="#evaluation" data-scroll>Évaluation gratuite</a>
+      <a class="pill pill-or" href="#" data-go="0">Évaluation gratuite</a>
     </div>
   </div>
 </header>
 
 <main>
-  <!-- ============ HERO + FORMULAIRE ============ -->
-  <section class="hero" id="evaluation">
-    <div class="hero-bg" aria-hidden="true"></div>
-    <div class="wrap">
-      <div>
-        <p class="eyebrow rv">Courtier immobilier · Saint-Jérôme</p>
-        <h1 class="rv d1">Combien vaut votre propriété à <em class="a">Saint-Jérôme&nbsp;?</em></h1>
-        <p class="lead rv d2">Christine Duquette, courtière immobilière chez Via Capitale Expertise, vous remet une évaluation précise de votre maison — et une stratégie claire pour vendre au meilleur prix.</p>
-        <ul class="checks rv d2">
-          <li>Évaluation gratuite en 24 h, sans engagement</li>
-          <li>Background en construction : elle voit ce que d’autres manquent</li>
-          <li>Négociation serrée, de l’offre jusqu’au notaire</li>
-        </ul>
-        <div class="agent rv d3">
-          <img src="assets/christine-avatar.webp" alt="Christine Duquette, courtier immobilier à Saint-Jérôme" width="48" height="48">
-          <div><b>Christine Duquette</b><span>Via Capitale Expertise · Rive-Nord & Laurentides</span></div>
+<!-- =========================================================
+     HERO : 3 univers — Vendre / Acheter / Investir
+     ========================================================= -->
+<section class="stage" id="stage" aria-roledescription="carrousel" aria-label="Votre projet immobilier à Saint-Jérôme">
+  <div class="sweep" id="sweep" aria-hidden="true"></div>
+
+  <!-- ===== 01 · VENDRE ===== -->
+  <article class="slide on" data-k="vendre" aria-roledescription="diapositive" aria-label="1 de 3 : Vendre">
+    <div class="bg" aria-hidden="true">
+      <div class="img" style="background-image:url('https://i.ytimg.com/vi/XmRxqw04VeQ/maxresdefault.jpg'),url('assets/saint-jerome-vue-aerienne.webp'),url('assets/maisons-saint-jerome.webp')"></div>
+      <div class="video" id="video" data-yt="XmRxqw04VeQ"></div>
+    </div>
+    <div class="inner">
+      <div class="copy">
+        <div class="tagline fade"><span class="num">01</span><span class="eyebrow">Vendre à Saint-Jérôme</span></div>
+        <h1><span class="ln"><span>Vendez votre maison</span></span><span class="ln"><span>au <em class="a">meilleur prix</em></span></span><span class="ln"><span>à Saint-Jérôme.</span></span></h1>
+        <p class="lead fade f2">Sachez exactement ce que vaut votre propriété : évaluation gratuite en 24 h, puis une stratégie claire pour vendre vite, sans laisser d’argent sur la table.</p>
+        <div class="row fade f3">
+          <button type="button" class="cta open-sheet" data-sheet>Évaluer ma propriété <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <a class="cta-2" href="tel:+15144440204">ou appelez le 514-444-0204</a>
         </div>
       </div>
 
-      <form class="card rv d2" id="lead" name="evaluation-st-jerome" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
-        <input type="hidden" name="form-name" value="evaluation-st-jerome">
+      <form class="panel" id="f-vendre" name="vendeur-st-jerome" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate data-total="4">
+        <input type="hidden" name="form-name" value="vendeur-st-jerome">
         <p class="hp"><label>Ne pas remplir <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
-
-        <div class="card-head">
-          <button type="button" class="back" id="back" aria-label="Étape précédente">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>Retour
-          </button>
-          <small id="count">Étape 1 de 4</small>
+        <div class="p-head">
+          <button type="button" class="back"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>Retour</button>
+          <span style="display:flex;align-items:center"><small class="count">Étape 1 de 4</small><button type="button" class="sheet-close" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span>
         </div>
-        <div class="bar" aria-hidden="true"><i id="bar"></i></div>
-
-        <div class="steps" id="steps">
-          <!-- 1 -->
-          <fieldset class="step active" data-step="1" style="border:0">
-            <legend class="sr" hidden>Projet</legend>
-            <h3>Quel est votre projet&nbsp;?</h3>
-            <p class="sub">Réponse en moins d’une minute.</p>
-            <div class="opts one">
-              <div class="opt"><input type="radio" name="projet" id="pj1" value="Vendre"><label for="pj1"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-6h6v6"/></svg></span>Je veux vendre ma propriété</label></div>
-              <div class="opt"><input type="radio" name="projet" id="pj2" value="Acheter"><label for="pj2"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>Je veux acheter</label></div>
-              <div class="opt"><input type="radio" name="projet" id="pj3" value="Vendre et acheter"><label for="pj3"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/></svg></span>Vendre et acheter</label></div>
-            </div>
-          </fieldset>
-
-          <!-- 2 -->
-          <fieldset class="step" data-step="2" style="border:0">
-            <h3>Quel type de propriété&nbsp;?</h3>
-            <p class="sub" id="s2sub">Celle que vous souhaitez vendre.</p>
+        <div class="bar"><i></i></div>
+        <div class="steps">
+          <fieldset class="step active">
+            <h3>Que voulez-vous vendre&nbsp;?</h3>
+            <p class="sub">Évaluation gratuite, réponse en 24 h.</p>
             <div class="opts">
-              <div class="opt"><input type="radio" name="type_propriete" id="t1" value="Maison"><label for="t1"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg></span>Maison</label></div>
-              <div class="opt"><input type="radio" name="type_propriete" id="t2" value="Condo"><label for="t2"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/></svg></span>Condo</label></div>
-              <div class="opt"><input type="radio" name="type_propriete" id="t3" value="Plex / revenus"><label for="t3"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="8" height="13"/><rect x="13" y="3" width="8" height="18"/></svg></span>Plex / revenus</label></div>
-              <div class="opt"><input type="radio" name="type_propriete" id="t4" value="Terrain / chalet"><label for="t4"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 20 6-11 4 7 3-4 5 8z"/></svg></span>Terrain / chalet</label></div>
+              <div class="opt"><input type="radio" name="type" id="v-t1" value="Maison"><label for="v-t1"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-6h6v6"/></svg></span>Maison</label></div>
+              <div class="opt"><input type="radio" name="type" id="v-t2" value="Condo"><label for="v-t2"><span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/></svg></span>Condo</label></div>
+              <div class="opt"><input type="radio" name="type" id="v-t3" value="Plex"><label for="v-t3"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="8" height="13"/><rect x="13" y="3" width="8" height="18"/></svg></span>Plex / revenus</label></div>
+              <div class="opt"><input type="radio" name="type" id="v-t4" value="Terrain / chalet"><label for="v-t4"><span class="ic"><svg viewBox="0 0 24 24"><path d="m3 20 6-11 4 7 3-4 5 8z"/></svg></span>Terrain / chalet</label></div>
             </div>
           </fieldset>
-
-          <!-- 3 -->
-          <fieldset class="step" data-step="3" style="border:0">
-            <h3>Quel est votre échéancier&nbsp;?</h3>
+          <fieldset class="step">
+            <h3>Dans quel secteur&nbsp;?</h3>
+            <p class="sub">Les comparables changent d’un quartier à l’autre.</p>
+            <div class="chips">
+              <span class="chip"><input type="radio" name="secteur" id="v-s1" value="Centre-ville"><label for="v-s1">Centre-ville</label></span>
+              <span class="chip"><input type="radio" name="secteur" id="v-s2" value="Bellefeuille"><label for="v-s2">Bellefeuille</label></span>
+              <span class="chip"><input type="radio" name="secteur" id="v-s3" value="Lafontaine"><label for="v-s3">Lafontaine</label></span>
+              <span class="chip"><input type="radio" name="secteur" id="v-s4" value="Saint-Antoine"><label for="v-s4">Saint-Antoine</label></span>
+              <span class="chip"><input type="radio" name="secteur" id="v-s5" value="Prévost"><label for="v-s5">Prévost</label></span>
+              <span class="chip"><input type="radio" name="secteur" id="v-s6" value="Mirabel"><label for="v-s6">Mirabel</label></span>
+              <span class="chip"><input type="radio" name="secteur" id="v-s7" value="Autre (Laurentides)"><label for="v-s7">Autre</label></span>
+            </div>
+          </fieldset>
+          <fieldset class="step">
+            <h3>Quand aimeriez-vous vendre&nbsp;?</h3>
             <p class="sub">Pour vous proposer le bon plan.</p>
             <div class="opts">
-              <div class="opt"><input type="radio" name="echeancier" id="e1" value="Moins de 3 mois"><label for="e1"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>Moins de 3 mois</label></div>
-              <div class="opt"><input type="radio" name="echeancier" id="e2" value="3 à 6 mois"><label for="e2"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>3 à 6 mois</label></div>
-              <div class="opt"><input type="radio" name="echeancier" id="e3" value="6 à 12 mois"><label for="e3"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>6 à 12 mois</label></div>
-              <div class="opt"><input type="radio" name="echeancier" id="e4" value="Je m'informe"><label for="e4"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span>Je m’informe</label></div>
+              <div class="opt"><input type="radio" name="echeancier" id="v-e1" value="Moins de 3 mois"><label for="v-e1"><span class="ic"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>Moins de 3 mois</label></div>
+              <div class="opt"><input type="radio" name="echeancier" id="v-e2" value="3 à 6 mois"><label for="v-e2"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>3 à 6 mois</label></div>
+              <div class="opt"><input type="radio" name="echeancier" id="v-e3" value="6 à 12 mois"><label for="v-e3"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>6 à 12 mois</label></div>
+              <div class="opt"><input type="radio" name="echeancier" id="v-e4" value="Je m'informe"><label for="v-e4"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span>Je m’informe</label></div>
             </div>
           </fieldset>
-
-          <!-- 4 -->
-          <fieldset class="step" data-step="4" style="border:0">
-            <h3>Où vous joindre&nbsp;?</h3>
+          <fieldset class="step">
+            <h3>Où envoyer l’évaluation&nbsp;?</h3>
             <p class="sub">Christine vous rappelle personnellement, sans pression.</p>
-            <div class="f" id="f-adresse"><label for="adresse">Adresse ou secteur de la propriété</label><input id="adresse" name="adresse" placeholder="Ex. : rue, Bellefeuille, Lafontaine…" autocomplete="street-address"></div>
-            <div class="f"><label for="nom">Nom complet</label><input id="nom" name="nom" required autocomplete="name" placeholder="Prénom et nom"></div>
-            <div class="f"><label for="tel">Téléphone</label><input id="tel" name="telephone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="450 555-1234"></div>
-            <div class="f"><label for="courriel">Courriel</label><input id="courriel" name="courriel" type="email" required autocomplete="email" placeholder="vous@courriel.com"></div>
-            <button type="submit" class="go" id="submit">Recevoir mon évaluation
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </button>
-            <p class="fine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Confidentiel. Aucun engagement, aucune sollicitation.</p>
+            <div class="f"><label for="v-adr">Adresse de la propriété</label><input id="v-adr" name="adresse" autocomplete="street-address" placeholder="No, rue, ville"></div>
+            <div class="f"><label for="v-nom">Nom complet</label><input id="v-nom" name="nom" required autocomplete="name" placeholder="Prénom et nom"></div>
+            <div class="f"><label for="v-tel">Téléphone</label><input id="v-tel" name="telephone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="450 555-1234"></div>
+            <div class="f"><label for="v-mail">Courriel</label><input id="v-mail" name="courriel" type="email" required autocomplete="email" placeholder="vous@courriel.com"></div>
+            <button type="submit" class="go">Recevoir mon évaluation <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            <p class="fine">Confidentiel. Aucun engagement.</p>
           </fieldset>
-
-          <!-- Merci -->
-          <div class="step done" data-step="5" role="status">
+          <div class="step done" role="status">
             <div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
             <h3>Merci, c’est reçu&nbsp;!</h3>
-            <p class="sub" style="margin:8px auto 0;max-width:300px">Christine vous contacte d’ici 24 h. Pressé&nbsp;? Appelez-la au <a href="tel:+15144440204" style="color:var(--or);font-weight:600">514-444-0204</a>.</p>
+            <p class="sub" style="margin:8px auto 0;max-width:300px">Christine vous contacte d’ici 24 h. Pressé&nbsp;? <a href="tel:+15144440204" style="color:var(--or);font-weight:600">514-444-0204</a></p>
           </div>
         </div>
       </form>
     </div>
-  </section>
+  </article>
 
-  <!-- ============ CONFIANCE ============ -->
-  <div class="trust">
-    <div class="wrap">
-      <div><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7v6c0 5 4 8.5 9 9 5-.5 9-4 9-9V7z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span><b>Via Capitale Expertise</b>Agence certifiée</span></div>
-      <div><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20M5 20V9l7-5 7 5v11"/><path d="M10 20v-5h4v5"/></svg><span><b>Background construction</b>Fondation, structure, septique</span></div>
-      <div><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span><b>Saint-Jérôme & Laurentides</b>Expertise du marché local</span></div>
-      <div><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b>Réponse en 24 h</b>Évaluation gratuite</span></div>
-    </div>
-  </div>
-
-  <!-- ============ CHRISTINE ============ -->
-  <section class="pad about" id="christine">
-    <div class="wrap">
-      <div class="photo rv">
-        <img src="assets/christine-duquette-courtier-immobilier-saint-jerome.webp" alt="Christine Duquette, courtière immobilière à Saint-Jérôme chez Via Capitale Expertise" width="900" height="1250" loading="lazy">
-        <div class="tag"><i><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7v6c0 5 4 8.5 9 9 5-.5 9-4 9-9V7z"/></svg></i><div><b>Via Capitale Expertise</b><span>Courtier immobilier</span></div></div>
-      </div>
-      <div>
-        <p class="eyebrow rv">Votre courtier immobilier à Saint-Jérôme</p>
-        <h2 class="rv d1">Une courtière qui <em class="a">en fait plus</em> pour vous</h2>
-        <p class="txt rv d1">Christine Duquette n’est pas du genre à remettre les clés et disparaître. Elle appelle la Ville, conteste un permis, inspecte visuellement une fondation ou repère une fosse septique douteuse <strong>avant que ça devienne votre problème</strong>.</p>
-        <p class="txt rv d2">Que vous vouliez <strong>vendre votre maison à Saint-Jérôme</strong> ou acheter à Bellefeuille, Lafontaine, Prévost ou Mirabel, son approche est humaine, sans pression, et toujours centrée sur la protection de vos intérêts.</p>
-        <div class="pillars">
-          <div class="pillar rv"><span class="n">01</span><div><h3>Négociation sans compromis</h3><p>Une négociation serrée peut valoir des dizaines de milliers de dollars. Christine tient tête pour vous, acheteur ou vendeur.</p></div></div>
-          <div class="pillar rv d1"><span class="n">02</span><div><h3>L’œil d’une pro de la construction</h3><p>Fissures, travaux cachés, structure : elle lit une maison là où d’autres ne voient qu’une visite.</p></div></div>
-          <div class="pillar rv d2"><span class="n">03</span><div><h3>Dossiers complexes maîtrisés</h3><p>Reprise de finance, succession, séparation, plex et terrains : rigueur, rapidité et discrétion.</p></div></div>
+  <!-- ===== 02 · ACHETER ===== -->
+  <article class="slide" data-k="acheter" aria-roledescription="diapositive" aria-label="2 de 3 : Acheter">
+    <div class="bg" aria-hidden="true"><div class="img" style="background-image:url('assets/saint-jerome-centre-ville.webp'),url('assets/maisons-saint-jerome.webp');background-position:center 40%,center 70%"></div></div>
+    <div class="inner">
+      <div class="copy">
+        <div class="tagline fade"><span class="num">02</span><span class="eyebrow">Acheter à Saint-Jérôme</span></div>
+        <h2><span class="ln"><span>Trouvez la maison</span></span><span class="ln"><span>qui vous <em class="a">ressemble</em>.</span></span></h2>
+        <p class="lead fade f2">Dites-nous ce que vous cherchez : les propriétés de votre budget s’affichent sur la carte de Saint-Jérôme. Et à chaque visite, Christine repère ce que d’autres ne voient pas.</p>
+        <div class="row fade f3">
+          <button type="button" class="cta open-sheet" data-sheet>Lancer ma recherche <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <a class="cta-2" href="#carte" data-scroll>Voir la carte</a>
         </div>
       </div>
-    </div>
-  </section>
-
-  <!-- ============ FAQ ============ -->
-  <section class="pad faq" id="faq">
-    <div class="wrap">
-      <div class="side">
-        <p class="eyebrow rv">Questions fréquentes</p>
-        <h2 class="rv d1">Vendre ou acheter à <em class="a">Saint-Jérôme</em></h2>
-        <p class="rv d2">Une autre question&nbsp;? Christine répond directement.</p>
-        <a class="pill pill-or rv d2" href="tel:+15144440204">Appeler Christine</a>
+      <div class="christine" aria-hidden="true">
+        <img src="assets/christine-duquette-detouree.webp" alt="" width="617" height="941" loading="lazy">
       </div>
+
+      <form class="panel" id="f-acheter" name="acheteur-st-jerome" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate data-total="4">
+        <input type="hidden" name="form-name" value="acheteur-st-jerome">
+        <input type="hidden" name="budget" value="">
+        <p class="hp"><label>Ne pas remplir <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+        <div class="p-head">
+          <button type="button" class="back"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>Retour</button>
+          <span style="display:flex;align-items:center"><small class="count">Étape 1 de 4</small><button type="button" class="sheet-close" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span>
+        </div>
+        <div class="bar"><i></i></div>
+        <div class="steps">
+          <fieldset class="step active">
+            <h3>Vous cherchez…</h3>
+            <p class="sub">Un clic, on passe à la suite.</p>
+            <div class="opts">
+              <div class="opt"><input type="radio" name="type" id="a-t1" value="maison"><label for="a-t1"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-6h6v6"/></svg></span>Une maison</label></div>
+              <div class="opt"><input type="radio" name="type" id="a-t2" value="condo"><label for="a-t2"><span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/></svg></span>Un condo</label></div>
+              <div class="opt"><input type="radio" name="type" id="a-t3" value="plex"><label for="a-t3"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="8" height="13"/><rect x="13" y="3" width="8" height="18"/></svg></span>Un plex</label></div>
+              <div class="opt"><input type="radio" name="type" id="a-t4" value="tous"><label for="a-t4"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>Je suis ouvert</label></div>
+            </div>
+          </fieldset>
+          <fieldset class="step">
+            <h3>Où aimeriez-vous vivre&nbsp;?</h3>
+            <p class="sub">Choisissez un ou plusieurs secteurs.</p>
+            <div class="chips">
+              <span class="chip"><input type="checkbox" name="secteurs" id="a-s1" value="Centre-ville"><label for="a-s1">Centre-ville</label></span>
+              <span class="chip"><input type="checkbox" name="secteurs" id="a-s2" value="Bellefeuille"><label for="a-s2">Bellefeuille</label></span>
+              <span class="chip"><input type="checkbox" name="secteurs" id="a-s3" value="Lafontaine"><label for="a-s3">Lafontaine</label></span>
+              <span class="chip"><input type="checkbox" name="secteurs" id="a-s4" value="Saint-Antoine"><label for="a-s4">Saint-Antoine</label></span>
+              <span class="chip"><input type="checkbox" name="secteurs" id="a-s5" value="Prévost"><label for="a-s5">Prévost</label></span>
+              <span class="chip"><input type="checkbox" name="secteurs" id="a-s6" value="Mirabel"><label for="a-s6">Mirabel</label></span>
+            </div>
+            <button type="button" class="go next">Continuer <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            <p class="fine">Aucun choix = tout Saint-Jérôme et les environs.</p>
+          </fieldset>
+          <fieldset class="step">
+            <h3>Votre budget&nbsp;?</h3>
+            <p class="sub">Glissez pour ajuster la fourchette.</p>
+            <div class="range-out"><b class="rlabel">300 k$ – 650 k$</b><span>prix</span></div>
+            <div class="dual" data-dual>
+              <div class="track"></div><div class="fill"></div>
+              <input type="range" min="150000" max="1200000" step="10000" value="300000" aria-label="Prix minimum">
+              <input type="range" min="150000" max="1200000" step="10000" value="650000" aria-label="Prix maximum">
+            </div>
+            <div class="match"><b class="mcount">0</b><span>propriétés correspondent à votre recherche sur la carte</span></div>
+            <button type="button" class="go alt show-map">Voir sur la carte <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+            <button type="button" class="go next" style="margin-top:8px">Recevoir les nouvelles inscriptions</button>
+          </fieldset>
+          <fieldset class="step">
+            <h3>Soyez le premier averti</h3>
+            <p class="sub">Christine vous envoie les nouvelles propriétés de votre fourchette, souvent avant qu’elles fassent le tour.</p>
+            <div class="f"><label for="a-nom">Nom complet</label><input id="a-nom" name="nom" required autocomplete="name" placeholder="Prénom et nom"></div>
+            <div class="f"><label for="a-tel">Téléphone</label><input id="a-tel" name="telephone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="450 555-1234"></div>
+            <div class="f"><label for="a-mail">Courriel</label><input id="a-mail" name="courriel" type="email" required autocomplete="email" placeholder="vous@courriel.com"></div>
+            <button type="submit" class="go">Activer mes alertes <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            <p class="fine">Désabonnement en un clic.</p>
+          </fieldset>
+          <div class="step done" role="status">
+            <div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+            <h3>Vos alertes sont activées&nbsp;!</h3>
+            <p class="sub" style="margin:8px auto 0;max-width:300px">Christine vous contacte sous peu pour préciser vos critères.</p>
+          </div>
+        </div>
+      </form>
+    </div>
+  </article>
+
+  <!-- ===== 03 · INVESTIR ===== -->
+  <article class="slide" data-k="investir" aria-roledescription="diapositive" aria-label="3 de 3 : Investir">
+    <div class="bg" aria-hidden="true">
+      <div class="img blueprint">
+        <!-- Plan stylisé d'un triplex ; une vraie photo (assets/immeuble-saint-jerome.webp) peut être ajoutée par-dessus -->
+        <svg viewBox="0 0 900 620" fill="none" stroke="#C4A47E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <g class="dr" pathLength="1">
+            <path pathLength="1" class="dr" d="M60 600V180h360v420M60 180l20-40h320l20 40M420 600V120h300v480M420 120l15-30h270l15 30M20 600h860"/>
+            <path pathLength="1" class="dr" d="M100 230h70v80h-70zM200 230h70v80h-70zM300 230h80v80h-80zM100 350h70v80h-70zM200 350h70v80h-70zM300 350h80v80h-80zM100 470h70v80h-70zM300 470h80v80h-80zM210 470h50v130h-50z"/>
+            <path pathLength="1" class="dr" d="M460 160h60v70h-60zM560 160h60v70h-60zM650 160h40v70h-40zM460 270h60v70h-60zM560 270h60v70h-60zM650 270h40v70h-40zM460 380h60v70h-60zM560 380h60v70h-60zM650 380h40v70h-40zM540 490h60v110h-60zM460 490h50v70h-50zM630 490h60v70h-60z"/>
+            <path pathLength="1" class="dr" d="M60 330h360M60 450h360M420 250h300M420 360h300M420 470h300"/>
+            <path pathLength="1" class="dr" d="M760 600V420M740 440c0-40 40-40 40 0s-40 40-40 0M800 600V470M786 490c0-30 28-30 28 0s-28 30-28 0" opacity=".6"/>
+          </g>
+          <g font-family="Montserrat,sans-serif" font-size="13" fill="#C4A47E" stroke="none" opacity=".7" letter-spacing="2">
+            <text x="60" y="130">TRIPLEX · 3 × 5½</text><text x="420" y="70">6 LOGEMENTS</text>
+          </g>
+        </svg>
+      </div>
+      <div class="img" style="background-image:url('assets/immeuble-saint-jerome.webp');background-position:70% center"></div>
+    </div>
+    <div class="inner">
+      <div class="copy">
+        <div class="tagline fade"><span class="num">03</span><span class="eyebrow">Investir à Saint-Jérôme</span></div>
+        <h2><span class="ln"><span>Un plex qui</span></span><span class="ln"><span><em class="a">rapporte</em> vraiment.</span></span></h2>
+        <p class="lead fade f2">Testez un immeuble en 30 secondes : multiplicateur, rendement et liquidité mensuelle. Christine trouve ensuite les plex de Saint-Jérôme qui passent vraiment le test.</p>
+        <div class="row fade f3">
+          <button type="button" class="cta open-sheet" data-sheet>Calculer mon rendement <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <a class="cta-2" href="#carte" data-scroll data-filter="plex">Voir les plex</a>
+        </div>
+      </div>
+      <div class="christine" aria-hidden="true">
+        <img src="assets/christine-duquette-detouree.webp" alt="" width="617" height="941" loading="lazy">
+      </div>
+
+      <form class="panel" id="f-investir" name="investisseur-st-jerome" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate data-total="3">
+        <input type="hidden" name="form-name" value="investisseur-st-jerome">
+        <input type="hidden" name="analyse" value="">
+        <p class="hp"><label>Ne pas remplir <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+        <div class="p-head">
+          <button type="button" class="back"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>Retour</button>
+          <span style="display:flex;align-items:center"><small class="count">Étape 1 de 3</small><button type="button" class="sheet-close" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span>
+        </div>
+        <div class="bar"><i></i></div>
+        <div class="steps">
+          <fieldset class="step active">
+            <h3>Quel type d’immeuble&nbsp;?</h3>
+            <p class="sub">On prépare le calculateur pour vous.</p>
+            <div class="opts">
+              <div class="opt"><input type="radio" name="immeuble" id="i-t1" value="Duplex" data-u="2"><label for="i-t1"><span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17"/><path d="M5 12h14"/></svg></span>Duplex</label></div>
+              <div class="opt"><input type="radio" name="immeuble" id="i-t2" value="Triplex" data-u="3"><label for="i-t2"><span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18"/><path d="M5 9h14M5 15h14"/></svg></span>Triplex</label></div>
+              <div class="opt"><input type="radio" name="immeuble" id="i-t3" value="4 à 6 logements" data-u="5"><label for="i-t3"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18"/><path d="M3 9h18M3 15h18M12 3v18"/></svg></span>4 à 6 log.</label></div>
+              <div class="opt"><input type="radio" name="immeuble" id="i-t4" value="7 logements et +" data-u="8"><label for="i-t4"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="2" width="18" height="20"/><path d="M3 7h18M3 12h18M3 17h18M9 2v20M15 2v20"/></svg></span>7 log. et +</label></div>
+            </div>
+          </fieldset>
+          <fieldset class="step">
+            <h3>Testez un immeuble</h3>
+            <p class="sub">Les résultats se calculent en direct.</p>
+            <div class="calc" data-calc>
+              <div class="f full"><label for="i-prix">Prix demandé ($)</label><input id="i-prix" inputmode="numeric" value="749 000" data-money></div>
+              <div class="f"><label for="i-rev">Loyers / mois ($)</label><input id="i-rev" inputmode="numeric" value="4 650" data-money></div>
+              <div class="f"><label for="i-dep">Dépenses (% revenus)</label><input id="i-dep" inputmode="decimal" value="35"></div>
+              <div class="f"><label for="i-mdf">Mise de fonds (%)</label><input id="i-mdf" inputmode="decimal" value="20"></div>
+              <div class="f"><label for="i-taux">Taux hypothécaire (%)</label><input id="i-taux" inputmode="decimal" value="4,9"></div>
+            </div>
+            <div class="kpis">
+              <div class="kpi"><b data-o="mrb">–</b><span>Multiplicateur</span></div>
+              <div class="kpi"><b data-o="tga">–</b><span>Taux global</span></div>
+              <div class="kpi" data-k-cf><b data-o="cf">–</b><span>Liquidité / mois</span></div>
+            </div>
+            <p class="fine" style="margin-top:6px">Estimation indicative (amortissement 25 ans). Ne remplace pas une analyse complète.</p>
+            <button type="button" class="go next">Trouver des plex qui passent le test <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </fieldset>
+          <fieldset class="step">
+            <h3>Recevez les occasions</h3>
+            <p class="sub">Christine vous envoie les plex de Saint-Jérôme qui respectent vos chiffres, avec son analyse.</p>
+            <div class="f"><label for="i-nom">Nom complet</label><input id="i-nom" name="nom" required autocomplete="name" placeholder="Prénom et nom"></div>
+            <div class="f"><label for="i-tel">Téléphone</label><input id="i-tel" name="telephone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="450 555-1234"></div>
+            <div class="f"><label for="i-mail">Courriel</label><input id="i-mail" name="courriel" type="email" required autocomplete="email" placeholder="vous@courriel.com"></div>
+            <button type="submit" class="go">Recevoir les occasions <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            <p class="fine">Confidentiel. Aucun engagement.</p>
+          </fieldset>
+          <div class="step done" role="status">
+            <div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+            <h3>C’est noté&nbsp;!</h3>
+            <p class="sub" style="margin:8px auto 0;max-width:300px">Christine vous revient avec les premières occasions sous peu.</p>
+          </div>
+        </div>
+      </form>
+    </div>
+  </article>
+
+  <!-- Contrôles -->
+  <div class="controls">
+    <div class="in">
+      <div class="tabs" role="tablist">
+        <button class="tab on" type="button" role="tab" aria-selected="true" data-go="0"><span class="tl"><i></i></span><small>01</small><span>Vendre</span></button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-go="1"><span class="tl"><i></i></span><small>02</small><span>Acheter</span></button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-go="2"><span class="tl"><i></i></span><small>03</small><span>Investir</span></button>
+      </div>
+      <div style="flex:1"></div>
+      <div class="counter" aria-hidden="true"><b id="cnum">01</b><span> / 03</span></div>
+      <div class="arrows">
+        <button class="arr" type="button" id="prev" aria-label="Diapositive précédente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+        <button class="arr" type="button" id="next" aria-label="Diapositive suivante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <a class="down" href="#carte" data-scroll aria-label="Découvrir la suite"><span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span>Découvrir</a>
+</section>
+<div class="scrim" id="scrim"></div>
+
+<!-- =========================================================
+     CARTE INTERACTIVE
+     ========================================================= -->
+<section class="pad mapsec" id="carte">
+  <div class="wrap">
+    <div class="sec-head">
       <div>
-        <div class="qa open rv"><button type="button" aria-expanded="true">Combien vaut ma maison à Saint-Jérôme&nbsp;?<span class="pm"></span></button><div class="ans"><div><p>Tout dépend du secteur (Bellefeuille, Lafontaine, Saint-Antoine, centre-ville), de l’état de la propriété et des ventes comparables récentes. Christine vous remet une évaluation gratuite et sans engagement en 24 h, basée sur les données réelles du marché de Saint-Jérôme.</p></div></div></div>
-        <div class="qa rv d1"><button type="button" aria-expanded="false">Pourquoi choisir Christine comme courtier immobilier&nbsp;?<span class="pm"></span></button><div class="ans"><div><p>Son background en construction lui permet de repérer les problèmes avant qu’ils deviennent les vôtres. Elle négocie sans compromis, appelle la Ville pour vous et maîtrise les dossiers complexes : reprise de finance, succession, séparation.</p></div></div></div>
-        <div class="qa rv d2"><button type="button" aria-expanded="false">Combien de temps pour vendre à Saint-Jérôme&nbsp;?<span class="pm"></span></button><div class="ans"><div><p>Le délai varie selon le prix, le secteur et la saison. Une propriété bien préparée et bien positionnée dès la mise en marché se vend généralement plus vite, et à meilleur prix.</p></div></div></div>
-        <div class="qa rv d3"><button type="button" aria-expanded="false">Quels secteurs sont desservis&nbsp;?<span class="pm"></span></button><div class="ans"><div><p>Saint-Jérôme (Bellefeuille, Lafontaine, Saint-Antoine), Prévost, Mirabel, Saint-Colomban, Sainte-Sophie et l’ensemble des Laurentides et de la Rive-Nord.</p></div></div></div>
+        <p class="eyebrow rv">Carte interactive</p>
+        <h2 class="rv d1">Les propriétés de <em class="a">votre budget</em>, sur la carte.</h2>
       </div>
+      <p class="rv d2">Ajustez le type et la fourchette de prix : la carte de Saint-Jérôme et des environs se met à jour instantanément.</p>
     </div>
-  </section>
+    <div class="filters rv">
+      <div class="grp" id="ftype">
+        <span class="chip"><input type="radio" name="ft" id="ft0" value="tous" checked><label for="ft0">Tous</label></span>
+        <span class="chip"><input type="radio" name="ft" id="ft1" value="maison"><label for="ft1">Maisons</label></span>
+        <span class="chip"><input type="radio" name="ft" id="ft2" value="condo"><label for="ft2">Condos</label></span>
+        <span class="chip"><input type="radio" name="ft" id="ft3" value="plex"><label for="ft3">Plex</label></span>
+      </div>
+      <div class="budget">
+        <div class="range-out"><b class="rlabel" id="mlabel">Tous les prix</b><span>prix</span></div>
+        <div class="dual" id="mdual" data-dual>
+          <div class="track"></div><div class="fill"></div>
+          <input type="range" min="150000" max="1200000" step="10000" value="150000" aria-label="Prix minimum">
+          <input type="range" min="150000" max="1200000" step="10000" value="1200000" aria-label="Prix maximum">
+        </div>
+      </div>
+      <div class="count"><b id="mcount">0</b> propriétés</div>
+    </div>
+    <div class="mapgrid rv">
+      <div id="map" role="region" aria-label="Carte des propriétés à Saint-Jérôme"></div>
+      <div class="list" id="list"></div>
+    </div>
+    <p class="demo"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>Propriétés présentées à titre d’exemple. Les inscriptions réelles s’afficheront ici dès que le flux de données autorisé sera branché. Pour une liste à jour, demandez-la à Christine.</p>
+  </div>
+</section>
 
-  <!-- ============ CTA FINAL ============ -->
-  <section class="pad final">
-    <div class="wrap">
-      <p class="eyebrow rv">Évaluation gratuite</p>
-      <h2 class="rv d1">Votre propriété mérite <em class="a">le bon prix.</em></h2>
-      <p class="rv d2">Découvrez ce que vaut votre maison à Saint-Jérôme aujourd’hui. Sans frais, sans engagement.</p>
-      <div class="row rv d3">
-        <a class="pill pill-or" href="#evaluation" data-scroll>Obtenir mon évaluation</a>
-        <a class="pill pill-ghost" href="tel:+15144440204">514-444-0204</a>
+<!-- ============ CHRISTINE ============ -->
+<section class="pad about" id="christine">
+  <div class="wrap">
+    <div class="photo rv">
+      <img src="assets/christine-duquette-courtier-immobilier-saint-jerome.webp" alt="Christine Duquette, courtière immobilière à Saint-Jérôme chez Via Capitale Expertise" width="900" height="1250" loading="lazy">
+    </div>
+    <div>
+      <p class="eyebrow rv">Votre courtier immobilier à Saint-Jérôme</p>
+      <h2 class="rv d1">Une courtière qui <em class="a">en fait plus</em> pour vous</h2>
+      <p class="txt rv d1">Christine Duquette n’est pas du genre à remettre les clés et disparaître. Elle appelle la Ville, conteste un permis, repère une fondation fissurée ou une fosse septique douteuse <strong>avant que ça devienne votre problème</strong>.</p>
+      <p class="txt rv d2">Que vous vouliez <strong>vendre votre maison à Saint-Jérôme</strong>, acheter à Bellefeuille, Lafontaine, Prévost ou Mirabel, ou bâtir un parc immobilier, son approche est humaine, sans pression, et toujours centrée sur vos intérêts.</p>
+      <div class="pillars">
+        <div class="pillar rv"><span class="n">01</span><div><h3>Négociation sans compromis</h3><p>Une négociation serrée peut valoir des dizaines de milliers de dollars. Christine tient tête pour vous.</p></div></div>
+        <div class="pillar rv d1"><span class="n">02</span><div><h3>L’œil d’une pro de la construction</h3><p>Fissures, travaux cachés, structure : elle lit une maison là où d’autres ne voient qu’une visite.</p></div></div>
+        <div class="pillar rv d2"><span class="n">03</span><div><h3>Dossiers complexes maîtrisés</h3><p>Reprise de finance, succession, séparation, plex et terrains : rigueur, rapidité et discrétion.</p></div></div>
       </div>
     </div>
-  </section>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="pad faq" id="faq">
+  <div class="wrap">
+    <div class="side">
+      <p class="eyebrow rv">Questions fréquentes</p>
+      <h2 class="rv d1">Vendre, acheter ou investir à <em class="a">Saint-Jérôme</em></h2>
+      <p class="rv d2">Une autre question&nbsp;? Christine répond directement.</p>
+      <a class="pill pill-or rv d2" href="tel:+15144440204">Appeler Christine</a>
+    </div>
+    <div>
+      <div class="qa open rv"><button type="button" aria-expanded="true">Combien vaut ma maison à Saint-Jérôme&nbsp;?<span class="pm"></span></button><div class="ans"><div><p>Tout dépend du secteur (Bellefeuille, Lafontaine, Saint-Antoine, centre-ville), de l’état de la propriété et des ventes comparables récentes. Christine vous remet une évaluation gratuite et sans engagement en 24 h, basée sur les données réelles du marché de Saint-Jérôme.</p></div></div></div>
+      <div class="qa rv d1"><button type="button" aria-expanded="false">Pourquoi choisir Christine comme courtier immobilier&nbsp;?<span class="pm"></span></button><div class="ans"><div><p>Son background en construction lui permet de repérer les problèmes avant qu’ils deviennent les vôtres. Elle négocie sans compromis, appelle la Ville pour vous et maîtrise les dossiers complexes : reprise de finance, succession, séparation.</p></div></div></div>
+      <div class="qa rv d2"><button type="button" aria-expanded="false">Combien de temps pour vendre à Saint-Jérôme&nbsp;?<span class="pm"></span></button><div class="ans"><div><p>Le délai varie selon le prix, le secteur et la saison. Une propriété bien préparée et bien positionnée dès la mise en marché se vend généralement plus vite, et à meilleur prix.</p></div></div></div>
+      <div class="qa rv d2"><button type="button" aria-expanded="false">Quels secteurs sont desservis&nbsp;?<span class="pm"></span></button><div class="ans"><div><p>Saint-Jérôme (Bellefeuille, Lafontaine, Saint-Antoine), Prévost, Mirabel, Saint-Colomban, Sainte-Sophie et l’ensemble des Laurentides et de la Rive-Nord.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="pad final">
+  <div class="wrap">
+    <p class="eyebrow rv">Évaluation gratuite</p>
+    <h2 class="rv d1">Votre propriété mérite <em class="a">le bon prix.</em></h2>
+    <p class="rv d2">Découvrez ce que vaut votre maison à Saint-Jérôme aujourd’hui. Sans frais, sans engagement.</p>
+    <div class="row rv d2">
+      <a class="pill pill-or" href="#" data-go="0">Obtenir mon évaluation</a>
+      <a class="pill pill-ghost" href="tel:+15144440204">514-444-0204</a>
+    </div>
+  </div>
+</section>
 </main>
 
 <footer>
@@ -469,103 +867,356 @@ footer .soc{display:flex;flex-wrap:wrap;gap:10px 18px}
   </div>
 </footer>
 
-<div class="dock" id="dock">
-  <a class="pill pill-ghost" href="tel:+15144440204">Appeler</a>
-  <a class="pill pill-or" href="#evaluation" data-scroll>Évaluation gratuite</a>
-</div>
-
 <script src="assets/lenis.min.js"></script>
+<script src="assets/vendor/leaflet.js"></script>
 <script>
 (function(){
-  document.documentElement.classList.add('js');
+  var doc = document.documentElement; doc.classList.add('js');
   document.getElementById('yr').textContent = new Date().getFullYear();
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var mobile = function(){ return window.innerWidth <= 900; };
+  var $ = function(s, c){ return (c || document).querySelector(s); };
+  var $$ = function(s, c){ return [].slice.call((c || document).querySelectorAll(s)); };
+  var money = function(n){ return Math.round(n).toLocaleString('fr-CA') + ' $'; };
+  var k$ = function(n){ return n >= 1e6 ? (n / 1e6).toLocaleString('fr-CA', { maximumFractionDigits: 2 }) + ' M$' : Math.round(n / 1000) + ' k$'; };
 
-  /* Défilement fluide */
+  /* ---------- Défilement fluide ---------- */
   var lenis = null;
   if (window.Lenis && !reduce) {
-    lenis = new Lenis({ duration: 1.15, easing: function(t){ return Math.min(1, 1.001 - Math.pow(2, -10 * t)); } });
+    lenis = new Lenis({ duration: 1.2, easing: function(t){ return Math.min(1, 1.001 - Math.pow(2, -10 * t)); } });
     (function raf(t){ lenis.raf(t); requestAnimationFrame(raf); })(0);
   }
   function goTo(sel){
-    var el = document.querySelector(sel);
-    if (!el) return;
-    if (lenis) lenis.scrollTo(el, { offset: 0 }); else el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    var el = typeof sel === 'string' ? $(sel) : sel; if (!el) return;
+    if (lenis) lenis.scrollTo(el, { offset: -60 }); else el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
   }
-  document.querySelectorAll('[data-scroll]').forEach(function(a){
-    a.addEventListener('click', function(e){ e.preventDefault(); goTo(a.getAttribute('href')); });
+  $$('[data-scroll]').forEach(function(a){
+    a.addEventListener('click', function(e){
+      e.preventDefault();
+      if (a.dataset.filter) setMapType(a.dataset.filter);
+      goTo(a.getAttribute('href'));
+    });
   });
-
-  /* Header + dock mobile */
-  var top = document.getElementById('top'), dock = document.getElementById('dock'), hero = document.querySelector('.hero');
-  function onScroll(){
-    var y = window.scrollY;
-    top.classList.toggle('scrolled', y > 30);
-    dock.classList.toggle('on', y > hero.offsetHeight * .8);
-  }
+  var top = $('#top'), stage = $('#stage');
+  function onScroll(){ top.classList.toggle('scrolled', window.scrollY > 30); }
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
-  /* Révélations au défilement */
+  /* ---------- Révélations ---------- */
   var io = new IntersectionObserver(function(es){
     es.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-  }, { threshold: .12, rootMargin: '0px 0px -40px 0px' });
-  document.querySelectorAll('.rv').forEach(function(el){ io.observe(el); });
+  }, { threshold: .1, rootMargin: '0px 0px -40px 0px' });
+  $$('.rv').forEach(function(el){ io.observe(el); });
 
-  /* FAQ */
-  document.querySelectorAll('.qa button').forEach(function(b){
+  /* ---------- FAQ ---------- */
+  $$('.qa button').forEach(function(b){
     b.addEventListener('click', function(){
       var qa = b.parentElement, open = !qa.classList.contains('open');
-      document.querySelectorAll('.qa.open').forEach(function(o){ o.classList.remove('open'); o.querySelector('button').setAttribute('aria-expanded','false'); });
-      if (open) { qa.classList.add('open'); b.setAttribute('aria-expanded','true'); }
+      $$('.qa.open').forEach(function(o){ o.classList.remove('open'); o.querySelector('button').setAttribute('aria-expanded', 'false'); });
+      if (open) { qa.classList.add('open'); b.setAttribute('aria-expanded', 'true'); }
     });
   });
 
-  /* Formulaire multi-étapes */
-  var form = document.getElementById('lead'), stepsBox = document.getElementById('steps');
-  var steps = [].slice.call(form.querySelectorAll('.step'));
-  var bar = document.getElementById('bar'), count = document.getElementById('count'), back = document.getElementById('back');
-  var cur = 1, TOTAL = 4;
+  /* =====================================================
+     SLIDER
+     ===================================================== */
+  var slides = $$('.slide'), tabs = $$('.tab'), navBtns = $$('.nav button'), sweep = $('#sweep'), cnum = $('#cnum'), scrim = $('#scrim');
+  var cur = 0, timer = null, stopped = reduce, busy = false;
+  var DUR = 9000;
 
-  function show(n){
-    var from = steps[cur - 1], to = steps[n - 1];
-    stepsBox.style.height = from.offsetHeight + 'px';
-    from.classList.remove('active'); if (n > cur) from.classList.add('out');
-    to.classList.remove('out'); to.classList.add('active');
-    stepsBox.style.height = to.offsetHeight + 'px';
-    setTimeout(function(){ stepsBox.style.height = ''; steps.forEach(function(s){ if (!s.classList.contains('active')) s.classList.remove('out'); }); }, 550);
-    cur = n;
-    bar.style.width = (Math.min(n, TOTAL) / TOTAL * 100) + '%';
-    count.textContent = n > TOTAL ? 'Terminé' : 'Étape ' + n + ' de ' + TOTAL;
-    back.classList.toggle('on', n > 1 && n <= TOTAL);
-    if (n === 4) setTimeout(function(){ var f = form.querySelector('#f-adresse:not([hidden]) input') || form.querySelector('#nom'); if (window.innerWidth > 640) f.focus({ preventScroll: true }); }, 450);
+  function setActiveUI(i){
+    tabs.forEach(function(t, k){ t.classList.toggle('on', k === i); t.setAttribute('aria-selected', k === i); });
+    navBtns.forEach(function(t, k){ t.classList.toggle('on', k === i); });
+    cnum.textContent = '0' + (i + 1);
+    // relance l'animation de progression
+    tabs.forEach(function(t){ var b = t.querySelector('i'); b.style.animation = 'none'; b.offsetWidth; b.style.animation = ''; });
+  }
+  function go(i, dir){
+    i = (i + slides.length) % slides.length;
+    if (i === cur || busy) return;
+    busy = true;
+    dir = dir || (i > cur ? 1 : -1);
+    var from = slides[cur], to = slides[i];
+    closeSheet();
+    from.classList.remove('on'); from.classList.add('leaving');
+    to.classList.toggle('from-left', dir < 0);
+    to.offsetWidth; // reflow pour démarrer le rideau
+    to.classList.add('on');
+    sweep.classList.remove('go', 'rev'); sweep.offsetWidth; sweep.classList.add('go'); if (dir < 0) sweep.classList.add('rev');
+    cur = i; setActiveUI(i);
+    setTimeout(function(){ from.classList.remove('leaving'); busy = false; }, 1300);
+    schedule();
+  }
+  function schedule(){
+    clearTimeout(timer);
+    if (stopped) return;
+    timer = setTimeout(function(){ go(cur + 1, 1); }, DUR);
+  }
+  function stop(){ if (stopped) return; stopped = true; clearTimeout(timer); stage.classList.add('stopped'); }
+  if (stopped) stage.classList.add('stopped');
+
+  $('#next').addEventListener('click', function(){ go(cur + 1, 1); });
+  $('#prev').addEventListener('click', function(){ go(cur - 1, -1); });
+  $$('[data-go]').forEach(function(b){
+    b.addEventListener('click', function(e){
+      e.preventDefault();
+      var i = +b.dataset.go;
+      if (window.scrollY > 40) goTo(stage);
+      if (i !== cur) go(i);
+      if (b.classList.contains('pill')) { stop(); if (mobile()) setTimeout(openSheet, 900); }
+    });
+  });
+  document.addEventListener('keydown', function(e){
+    if (window.scrollY > stage.offsetHeight * .5 || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    if (e.key === 'ArrowRight') go(cur + 1, 1);
+    if (e.key === 'ArrowLeft') go(cur - 1, -1);
+  });
+  // glisser au doigt
+  var tx = null, ty = null;
+  stage.addEventListener('touchstart', function(e){ if (e.target.closest('.panel')) return; tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  stage.addEventListener('touchend', function(e){
+    if (tx === null) return;
+    var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; tx = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) go(cur + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+  }, { passive: true });
+  // pause au survol du questionnaire, arrêt dès qu'on interagit
+  $$('.panel').forEach(function(p){
+    p.addEventListener('mouseenter', function(){ if (!stopped) { clearTimeout(timer); stage.classList.add('paused'); } });
+    p.addEventListener('mouseleave', function(){ if (!stopped) { stage.classList.remove('paused'); restartRemaining(); } });
+    p.addEventListener('pointerdown', stop); p.addEventListener('focusin', stop);
+  });
+  function restartRemaining(){ schedule(); setActiveUI(cur); }
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) clearTimeout(timer); else if (!stopped) restartRemaining(); });
+  // le slider ne tourne que lorsqu'il est visible
+  new IntersectionObserver(function(es){ es.forEach(function(e){
+    if (stopped) return;
+    if (e.isIntersecting) { stage.classList.remove('paused'); restartRemaining(); } else { clearTimeout(timer); stage.classList.add('paused'); }
+  }); }, { threshold: .4 }).observe(stage);
+
+  /* Panneau mobile */
+  function openSheet(){ if (!mobile()) return; stop(); slides[cur].classList.add('sheet'); scrim.classList.add('on'); if (lenis) lenis.stop(); }
+  function closeSheet(){ slides.forEach(function(s){ s.classList.remove('sheet'); }); scrim.classList.remove('on'); if (lenis) lenis.start(); }
+  $$('[data-sheet]').forEach(function(b){ b.addEventListener('click', function(){
+    if (mobile()) return openSheet();
+    stop(); var p = slides[cur].querySelector('.panel'); p.animate && p.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.03)' }, { transform: 'scale(1)' }], { duration: 500, easing: 'ease-out' });
+    var first = p.querySelector('.step.active input, .step.active button'); if (first) first.focus({ preventScroll: true });
+  }); });
+  $$('.sheet-close').forEach(function(b){ b.addEventListener('click', closeSheet); });
+  scrim.addEventListener('click', closeSheet);
+  document.addEventListener('click', function(e){ var s = slides[cur]; if (s.classList.contains('sheet') && !e.target.closest('.panel') && !e.target.closest('[data-sheet]') && !e.target.closest('[data-go]')) closeSheet(); });
+
+  /* Vidéo YouTube en fond (slide 1) */
+  var vbox = $('#video');
+  if (vbox && !reduce && navigator.connection?.saveData !== true) {
+    var id = vbox.dataset.yt;
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&mute=1&loop=1&playlist=' + id + '&controls=0&disablekb=1&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&start=5';
+    f.title = 'Saint-Jérôme en vidéo'; f.setAttribute('allow', 'autoplay; encrypted-media'); f.setAttribute('tabindex', '-1'); f.setAttribute('aria-hidden', 'true');
+    f.addEventListener('load', function(){ setTimeout(function(){ vbox.classList.add('ready'); }, 900); });
+    vbox.appendChild(f);
   }
 
-  form.querySelectorAll('.step input[type=radio]').forEach(function(r){
-    r.addEventListener('change', function(){
-      if (r.name === 'projet') {
-        var achat = r.value === 'Acheter';
-        document.getElementById('s2sub').textContent = achat ? 'Celle que vous recherchez.' : 'Celle que vous souhaitez vendre.';
-        document.getElementById('f-adresse').hidden = achat;
-        document.getElementById('submit').firstChild.textContent = achat ? 'Démarrer ma recherche ' : 'Recevoir mon évaluation ';
-      }
-      setTimeout(function(){ show(cur + 1); }, 260);
+  /* =====================================================
+     FORMULAIRES ÉTAPE PAR ÉTAPE
+     ===================================================== */
+  function wizard(form){
+    var box = form.querySelector('.steps'), steps = $$('.step', form);
+    var bar = form.querySelector('.bar i'), count = form.querySelector('.count'), back = form.querySelector('.back');
+    var TOTAL = +form.dataset.total, n = 1;
+    function show(k){
+      var from = steps[n - 1], to = steps[k - 1];
+      box.style.height = from.offsetHeight + 'px';
+      from.classList.remove('active'); if (k > n) from.classList.add('out');
+      to.classList.remove('out'); to.classList.add('active');
+      box.style.height = to.offsetHeight + 'px';
+      setTimeout(function(){ box.style.height = ''; steps.forEach(function(s){ if (!s.classList.contains('active')) s.classList.remove('out'); }); }, 550);
+      n = k;
+      bar.style.width = (Math.min(k, TOTAL) / TOTAL * 100) + '%';
+      count.textContent = k > TOTAL ? 'Terminé' : 'Étape ' + k + ' de ' + TOTAL;
+      back.classList.toggle('on', k > 1 && k <= TOTAL);
+      form.dispatchEvent(new CustomEvent('step', { detail: k }));
+    }
+    bar.style.width = (1 / TOTAL * 100) + '%';
+    $$('.step input[type=radio]', form).forEach(function(r){ r.addEventListener('change', function(){ setTimeout(function(){ show(n + 1); }, 280); }); });
+    $$('.next', form).forEach(function(b){ b.addEventListener('click', function(){ show(n + 1); }); });
+    back.addEventListener('click', function(){ if (n > 1) show(n - 1); });
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      var bad = null;
+      $$('input[required]', form).forEach(function(i){ var ok = i.checkValidity() && i.value.trim().length > 1; i.classList.toggle('err', !ok); if (!ok && !bad) bad = i; });
+      if (bad) { bad.focus(); return; }
+      var btn = form.querySelector('[type=submit]'); btn.disabled = true;
+      fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(form)).toString() })
+        .then(function(r){ if (!r.ok) throw 0; show(TOTAL + 1); })
+        .catch(function(){ btn.disabled = false; alert('Oups, l’envoi a échoué. Appelez Christine au 514-444-0204.'); });
     });
-  });
-  back.addEventListener('click', function(){ if (cur > 1) show(cur - 1); });
+    return { show: show };
+  }
+  $$('.panel').forEach(wizard);
 
-  form.addEventListener('submit', function(e){
-    e.preventDefault();
-    var bad = null;
-    ['nom','tel','courriel'].forEach(function(id){
-      var i = document.getElementById(id), ok = i.checkValidity() && i.value.trim().length > 1;
-      i.classList.toggle('err', !ok); if (!ok && !bad) bad = i;
+  /* Double curseur de prix */
+  function dual(el, onChange){
+    var a = el.querySelectorAll('input')[0], b = el.querySelectorAll('input')[1], fill = el.querySelector('.fill');
+    var min = +a.min, max = +a.max;
+    function upd(src){
+      var lo = +a.value, hi = +b.value;
+      if (lo > hi - 50000) { if (src === a) a.value = lo = hi - 50000; else b.value = hi = lo + 50000; }
+      fill.style.left = ((lo - min) / (max - min) * 100) + '%';
+      fill.style.right = (100 - (hi - min) / (max - min) * 100) + '%';
+      onChange(+a.value, +b.value, +a.value <= min && +b.value >= max);
+    }
+    a.addEventListener('input', function(){ upd(a); }); b.addEventListener('input', function(){ upd(b); });
+    upd();
+    return { set: function(lo, hi){ a.value = lo; b.value = hi; upd(); } };
+  }
+  function rangeText(lo, hi, all, min, max){
+    if (all) return 'Tous les prix';
+    return (lo <= min ? 'Jusqu’à ' + k$(hi) : hi >= max ? k$(lo) + ' et +' : k$(lo) + ' – ' + k$(hi));
+  }
+
+  /* =====================================================
+     CARTE (données d’exemple — à remplacer par un flux autorisé)
+     ===================================================== */
+  var LISTINGS = [
+    { t: 'maison', titre: 'Bungalow rénové', s: 'Bellefeuille', p: 429000, ch: 3, sdb: 1, lat: 45.8123, lng: -74.0610 },
+    { t: 'maison', titre: 'Cottage avec garage', s: 'Bellefeuille', p: 589000, ch: 4, sdb: 2, lat: 45.8185, lng: -74.0705 },
+    { t: 'maison', titre: 'Maison à étages, cour boisée', s: 'Bellefeuille', p: 649000, ch: 4, sdb: 3, lat: 45.8240, lng: -74.0790 },
+    { t: 'maison', titre: 'Plain-pied, sous-sol fini', s: 'Lafontaine', p: 449000, ch: 3, sdb: 2, lat: 45.7985, lng: -74.0280 },
+    { t: 'maison', titre: 'Jumelé récent', s: 'Lafontaine', p: 399000, ch: 3, sdb: 1, lat: 45.8045, lng: -74.0355 },
+    { t: 'maison', titre: 'Maison familiale près des écoles', s: 'Lafontaine', p: 519000, ch: 4, sdb: 2, lat: 45.8090, lng: -74.0220 },
+    { t: 'maison', titre: 'Bungalow, grand terrain', s: 'Saint-Antoine', p: 375000, ch: 3, sdb: 1, lat: 45.7640, lng: -73.9930 },
+    { t: 'maison', titre: 'Split-level avec piscine', s: 'Saint-Antoine', p: 485000, ch: 4, sdb: 2, lat: 45.7590, lng: -73.9820 },
+    { t: 'maison', titre: 'Maison neuve clé en main', s: 'Prévost', p: 699000, ch: 4, sdb: 3, lat: 45.8680, lng: -74.0800 },
+    { t: 'maison', titre: 'Propriété champêtre', s: 'Prévost', p: 865000, ch: 5, sdb: 3, lat: 45.8790, lng: -74.0650 },
+    { t: 'maison', titre: 'Cottage contemporain', s: 'Mirabel', p: 739000, ch: 4, sdb: 3, lat: 45.7350, lng: -74.0450 },
+    { t: 'condo', titre: 'Condo lumineux, 2 cc', s: 'Centre-ville', p: 279000, ch: 2, sdb: 1, lat: 45.7790, lng: -74.0020 },
+    { t: 'condo', titre: 'Condo près de la gare', s: 'Centre-ville', p: 249000, ch: 1, sdb: 1, lat: 45.7752, lng: -74.0060 },
+    { t: 'condo', titre: 'Penthouse vue rivière', s: 'Centre-ville', p: 389000, ch: 2, sdb: 2, lat: 45.7830, lng: -73.9985 },
+    { t: 'condo', titre: 'Condo avec stationnement', s: 'Lafontaine', p: 315000, ch: 2, sdb: 1, lat: 45.7950, lng: -74.0150 },
+    { t: 'plex', titre: 'Duplex bien entretenu', s: 'Centre-ville', p: 529000, ch: 5, sdb: 2, u: 2, lat: 45.7770, lng: -73.9950 },
+    { t: 'plex', titre: 'Triplex, 3 × 5½', s: 'Centre-ville', p: 749000, ch: 6, sdb: 3, u: 3, lat: 45.7815, lng: -74.0090 },
+    { t: 'plex', titre: 'Quintuplex rénové', s: 'Saint-Antoine', p: 1095000, ch: 9, sdb: 5, u: 5, lat: 45.7700, lng: -73.9880 },
+    { t: 'plex', titre: 'Triplex avec garage', s: 'Lafontaine', p: 689000, ch: 6, sdb: 3, u: 3, lat: 45.8010, lng: -74.0190 },
+    { t: 'plex', titre: 'Duplex, sous-sol aménagé', s: 'Bellefeuille', p: 575000, ch: 5, sdb: 2, u: 2, lat: 45.8150, lng: -74.0540 }
+  ];
+  var ICONS = {
+    maison: '<path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-6h6v6"/>',
+    condo: '<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/>',
+    plex: '<rect x="3" y="8" width="8" height="13"/><rect x="13" y="3" width="8" height="18"/>'
+  };
+  var TINT = { maison: 'linear-gradient(135deg,#C4A47E,#8a6f4e)', condo: 'linear-gradient(135deg,#3a3a3a,#1a1a1a)', plex: 'linear-gradient(135deg,#a88a63,#3d3325)' };
+  var filt = { t: 'tous', lo: 150000, hi: 1200000, secteurs: [] };
+  var map = null, markers = [], listEl = $('#list'), mcount = $('#mcount');
+
+  function matches(l, f){
+    return (f.t === 'tous' || l.t === f.t) && l.p >= f.lo && l.p <= f.hi && (!f.secteurs.length || f.secteurs.indexOf(l.s) > -1);
+  }
+  function initMap(){
+    if (map || !window.L) return;
+    map = L.map('map', { scrollWheelZoom: false, zoomControl: true }).setView([45.795, -74.03], 12);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      maxZoom: 19, subdomains: 'abcd',
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+    }).addTo(map);
+    LISTINGS.forEach(function(l, i){
+      var icon = L.divIcon({ className: '', html: '<span class="pin ' + l.t + '" data-i="' + i + '">' + k$(l.p) + '</span>', iconSize: [0, 0] });
+      var m = L.marker([l.lat, l.lng], { icon: icon, riseOnHover: true });
+      m.bindPopup('<div class="pop"><b>' + money(l.p) + '</b><br>' + l.titre + '<br><span style="color:#6b665f">' + l.s + ' · ' + l.ch + ' ch. · ' + l.sdb + ' sdb</span><br><a href="#" data-ask="' + i + '">Demander une visite →</a></div>');
+      m.on('mouseover', function(){ hl(i, true); }); m.on('mouseout', function(){ hl(i, false); });
+      markers[i] = m;
     });
-    if (bad) { bad.focus(); return; }
-    var btn = document.getElementById('submit'); btn.disabled = true;
-    fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(form)).toString() })
-      .then(function(r){ if (!r.ok) throw 0; show(5); })
-      .catch(function(){ btn.disabled = false; alert('Oups, l’envoi a échoué. Appelez Christine au 514-444-0204.'); });
+    map.on('popupopen', function(e){
+      var a = e.popup.getElement().querySelector('[data-ask]');
+      if (a) a.addEventListener('click', function(ev){ ev.preventDefault(); window.location.href = 'tel:+15144440204'; });
+    });
+    render(true);
+  }
+  function hl(i, on){
+    var pin = $('.pin[data-i="' + i + '"]'); if (pin) pin.classList.toggle('hl', on);
+    var it = $('.item[data-i="' + i + '"]'); if (it) it.classList.toggle('hl', on);
+  }
+  function render(fit){
+    var shown = [];
+    LISTINGS.forEach(function(l, i){
+      var ok = matches(l, filt);
+      if (map) { if (ok && !map.hasLayer(markers[i])) markers[i].addTo(map); if (!ok && map.hasLayer(markers[i])) map.removeLayer(markers[i]); }
+      if (ok) shown.push(i);
+    });
+    mcount.textContent = shown.length;
+    shown.sort(function(a, b){ return LISTINGS[a].p - LISTINGS[b].p; });
+    listEl.innerHTML = shown.length ? shown.map(function(i){
+      var l = LISTINGS[i];
+      return '<button type="button" class="item" data-i="' + i + '"><span class="ph" style="background:' + TINT[l.t] + '"><svg viewBox="0 0 24 24">' + ICONS[l.t] + '</svg></span><span><b>' + money(l.p) + '</b><span class="t">' + l.titre + '</span><span class="m">' + l.s + ' · ' + l.ch + ' ch. · ' + l.sdb + ' sdb' + (l.u ? ' · ' + l.u + ' log.' : '') + '</span></span></button>';
+    }).join('') : '<div class="empty">Aucune propriété dans ces critères pour l’instant.<br><a href="#" data-go-buy style="color:var(--or);font-weight:600">Recevoir une alerte dès qu’il y en a une →</a></div>';
+    $$('.item', listEl).forEach(function(b){
+      var i = +b.dataset.i;
+      b.addEventListener('mouseenter', function(){ hl(i, true); }); b.addEventListener('mouseleave', function(){ hl(i, false); });
+      b.addEventListener('click', function(){ if (!map) return; map.flyTo(markers[i].getLatLng(), 15, { duration: .8 }); markers[i].openPopup(); });
+    });
+    var gb = $('[data-go-buy]', listEl); if (gb) gb.addEventListener('click', function(e){ e.preventDefault(); goTo(stage); go(1); stop(); });
+    if (map && fit && shown.length) {
+      var b = L.latLngBounds(shown.map(function(i){ return [LISTINGS[i].lat, LISTINGS[i].lng]; }));
+      map.flyToBounds(b.pad(.25), { duration: reduce ? 0 : .9, maxZoom: 14 });
+    }
+    return shown.length;
+  }
+  // charger la carte seulement à l'approche
+  new IntersectionObserver(function(es, o){ es.forEach(function(e){ if (e.isIntersecting) { initMap(); o.disconnect(); } }); }, { rootMargin: '400px' }).observe($('#map'));
+
+  var mapDual = dual($('#mdual'), function(lo, hi, all){
+    filt.lo = lo; filt.hi = hi; $('#mlabel').textContent = rangeText(lo, hi, all, 150000, 1200000);
+    clearTimeout(mapDual && mapDual.t); if (mapDual) mapDual.t = setTimeout(function(){ render(true); }, 200); else render(false);
   });
+  $$('#ftype input').forEach(function(r){ r.addEventListener('change', function(){ filt.t = r.value; render(true); }); });
+  function setMapType(t){ var r = $('#ftype input[value="' + t + '"]'); if (r) { r.checked = true; filt.t = t; render(true); } }
+
+  /* Acheteur → alimente la carte */
+  var fa = $('#f-acheter'), buy = { t: 'tous', lo: 300000, hi: 650000, secteurs: [] };
+  function buyCount(){ $('.mcount', fa).textContent = LISTINGS.filter(function(l){ return matches(l, buy); }).length; }
+  $$('input[name=type]', fa).forEach(function(r){ r.addEventListener('change', function(){ buy.t = r.value; buyCount(); }); });
+  $$('input[name=secteurs]', fa).forEach(function(c){ c.addEventListener('change', function(){ buy.secteurs = $$('input[name=secteurs]:checked', fa).map(function(x){ return x.value; }); buyCount(); }); });
+  dual($('[data-dual]', fa), function(lo, hi, all){
+    buy.lo = lo; buy.hi = hi;
+    $('.rlabel', fa).textContent = rangeText(lo, hi, all, 150000, 1200000);
+    fa.querySelector('[name=budget]').value = k$(lo) + ' – ' + k$(hi);
+    buyCount();
+  });
+  $('.show-map', fa).addEventListener('click', function(){
+    filt.t = buy.t; filt.secteurs = buy.secteurs.slice();
+    setMapType(buy.t); mapDual.set(buy.lo, buy.hi);
+    closeSheet(); initMap(); goTo('#carte'); setTimeout(function(){ map && map.invalidateSize(); render(true); }, 900);
+  });
+  // si on change le type sur la carte, on retire les secteurs imposés par le questionnaire
+  $$('#ftype input').forEach(function(r){ r.addEventListener('change', function(){ filt.secteurs = []; render(true); }); });
+
+  /* =====================================================
+     CALCULATEUR INVESTISSEUR
+     ===================================================== */
+  var fi = $('#f-investir'), calc = $('[data-calc]', fi);
+  var num = function(id){ return parseFloat(($('#' + id).value || '0').replace(/\s| /g, '').replace(',', '.')) || 0; };
+  function compute(){
+    var prix = num('i-prix'), loyer = num('i-rev'), dep = num('i-dep') / 100, mdf = num('i-mdf') / 100, taux = num('i-taux') / 100;
+    var rbe = loyer * 12, rne = rbe * (1 - dep);
+    var mrb = rbe ? prix / rbe : 0, tga = prix ? rne / prix * 100 : 0;
+    var pret = prix * (1 - mdf), r = Math.pow(1 + taux / 2, 1 / 6) - 1, nper = 300; // taux semi-annuel composé (Canada)
+    var pmt = r ? pret * r / (1 - Math.pow(1 + r, -nper)) : pret / nper;
+    var cf = rne / 12 - pmt;
+    $('[data-o=mrb]', fi).textContent = mrb ? mrb.toFixed(1).replace('.', ',') + '×' : '–';
+    $('[data-o=tga]', fi).textContent = tga ? tga.toFixed(1).replace('.', ',') + ' %' : '–';
+    $('[data-o=cf]', fi).textContent = (cf >= 0 ? '+' : '−') + Math.abs(Math.round(cf)).toLocaleString('fr-CA') + ' $';
+    $('[data-k-cf]', fi).classList.toggle('neg', cf < 0);
+    fi.querySelector('[name=analyse]').value = 'Prix ' + money(prix) + ' | Loyers ' + money(loyer) + '/mois | MRB ' + mrb.toFixed(1) + ' | TGA ' + tga.toFixed(1) + '% | Liquidité ' + Math.round(cf) + ' $/mois';
+  }
+  $$('input', calc).forEach(function(i){
+    i.addEventListener('input', function(){
+      if (i.hasAttribute('data-money')) { var v = i.value.replace(/\D/g, ''); i.value = v ? (+v).toLocaleString('fr-CA') : ''; }
+      compute();
+    });
+  });
+  $$('input[name=immeuble]', fi).forEach(function(r){ r.addEventListener('change', function(){
+    var u = +r.dataset.u, presets = { 2: [529000, 2900], 3: [749000, 4650], 5: [1095000, 7400], 8: [1690000, 11800] }[u];
+    $('#i-prix').value = presets[0].toLocaleString('fr-CA'); $('#i-rev').value = presets[1].toLocaleString('fr-CA'); compute();
+  }); });
+  compute();
 })();
 </script>
 </body>
