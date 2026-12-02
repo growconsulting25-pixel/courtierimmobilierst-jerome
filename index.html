@@ -147,6 +147,10 @@ em.a{font-family:var(--accent);font-style:italic;font-weight:500;color:var(--or)
 .video{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .video iframe{position:absolute;top:50%;left:50%;width:max(100vw,177.78vh);height:max(100vh,56.25vw);transform:translate(-50%,-50%) scale(1.15);border:0;opacity:0;transition:opacity 1.2s}
 .video.ready iframe{opacity:1}
+.video iframe{transform:translate(-50%,-50%) scale(1.35)}
+html.locked,html.locked body{overflow:hidden;height:100%;overscroll-behavior:none}
+.down.nudge .ring{animation:nudge .7s var(--ease)}
+@keyframes nudge{30%{transform:translateY(10px);background:var(--or);border-color:var(--or)}}
 
 /* Fond investisseur : plan d'architecte + photo si disponible */
 .blueprint{position:absolute;inset:0;background:
@@ -332,7 +336,10 @@ section.pad{padding:120px 0}
 .list{overflow:auto;display:flex;flex-direction:column;gap:12px;padding-right:4px;scrollbar-width:thin}
 .item{display:grid;grid-template-columns:92px 1fr;gap:14px;background:#fff;border:1.5px solid transparent;border-radius:18px;padding:10px;cursor:pointer;transition:all .3s var(--ease);text-align:left;width:100%}
 .item:hover,.item.hl{border-color:var(--or);transform:translateX(-3px);box-shadow:0 14px 30px -18px rgba(0,0,0,.35)}
-.item .ph{border-radius:12px;min-height:84px;display:grid;place-items:center;position:relative;overflow:hidden}
+.item .ph{border-radius:12px;min-height:84px;position:relative;overflow:hidden;background-size:cover;background-position:center}
+.item .ph small,.pop .ill small{position:absolute;left:6px;bottom:6px;font-size:9px;letter-spacing:.06em;text-transform:uppercase;background:rgba(0,0,0,.55);color:#fff;padding:2px 6px;border-radius:6px}
+.pop .ill{position:relative;height:110px;margin:-14px -16px 10px;border-radius:16px 16px 0 0;background-size:cover;background-position:center}
+.leaflet-popup-content{min-width:220px}
 .item .ph svg{width:34px;height:34px;stroke:rgba(255,255,255,.9);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .item b{font-family:var(--titre);font-size:1.05rem;font-weight:800;display:block}
 .item .t{display:block;font-size:.88rem;font-weight:600;margin:2px 0}
@@ -789,7 +796,7 @@ footer .soc{display:flex;flex-wrap:wrap;gap:10px 18px}
       </div>
       <p class="rv d2">Ajustez le type et la fourchette de prix : la carte de Saint-Jérôme et des environs se met à jour instantanément.</p>
     </div>
-    <div class="filters rv">
+    <div class="filters">
       <div class="grp" id="ftype">
         <span class="chip"><input type="radio" name="ft" id="ft0" value="tous" checked><label for="ft0">Tous</label></span>
         <span class="chip"><input type="radio" name="ft" id="ft1" value="maison"><label for="ft1">Maisons</label></span>
@@ -806,7 +813,7 @@ footer .soc{display:flex;flex-wrap:wrap;gap:10px 18px}
       </div>
       <div class="count"><b id="mcount">0</b> propriétés</div>
     </div>
-    <div class="mapgrid rv">
+    <div class="mapgrid">
       <div id="map" role="region" aria-label="Carte des propriétés à Saint-Jérôme"></div>
       <div class="list" id="list"></div>
     </div>
@@ -896,8 +903,23 @@ footer .soc{display:flex;flex-wrap:wrap;gap:10px 18px}
     lenis = new Lenis({ duration: 1.2, easing: function(t){ return Math.min(1, 1.001 - Math.pow(2, -10 * t)); } });
     (function raf(t){ lenis.raf(t); requestAnimationFrame(raf); })(0);
   }
+  /* Verrou : seule la bannière est visible jusqu'au clic sur « Découvrir » ou un lien */
+  var locked = true;
+  doc.classList.add('locked'); if (history.scrollRestoration) history.scrollRestoration = 'manual'; window.scrollTo(0, 0);
+  if (lenis) lenis.stop();
+  function unlock(){ if (!locked) return; locked = false; doc.classList.remove('locked'); if (lenis) lenis.start(); }
+  var downBtn = document.querySelector('.down'), nudgeT = 0;
+  function nudge(){ var t = Date.now(); if (t - nudgeT < 900) return; nudgeT = t; downBtn.classList.remove('nudge'); downBtn.offsetWidth; downBtn.classList.add('nudge'); }
+  var BLOCK_KEYS = ['PageDown', 'ArrowDown', ' ', 'Spacebar', 'End'];
+  window.addEventListener('wheel', function(e){ if (locked && e.deltaY > 0 && !e.target.closest('.panel')) nudge(); }, { passive: true });
+  window.addEventListener('touchmove', function(e){ if (locked && !e.target.closest('.panel')) e.preventDefault(); }, { passive: false });
+  window.addEventListener('keydown', function(e){
+    var tag = document.activeElement.tagName;
+    if (locked && BLOCK_KEYS.indexOf(e.key) > -1 && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'BUTTON') { e.preventDefault(); nudge(); }
+  });
   function goTo(sel){
     var el = typeof sel === 'string' ? $(sel) : sel; if (!el) return;
+    if (el.id !== 'stage' && locked) { unlock(); if (lenis) lenis.resize(); requestAnimationFrame(function(){ requestAnimationFrame(function(){ goTo(el); }); }); return; }
     if (lenis) lenis.scrollTo(el, { offset: -60 }); else el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
   }
   $$('[data-scroll]').forEach(function(a){
@@ -1004,7 +1026,7 @@ footer .soc{display:flex;flex-wrap:wrap;gap:10px 18px}
 
   /* Panneau mobile */
   function openSheet(){ if (!mobile()) return; stop(); slides[cur].classList.add('sheet'); scrim.classList.add('on'); if (lenis) lenis.stop(); }
-  function closeSheet(){ slides.forEach(function(s){ s.classList.remove('sheet'); }); scrim.classList.remove('on'); if (lenis) lenis.start(); }
+  function closeSheet(){ slides.forEach(function(s){ s.classList.remove('sheet'); }); scrim.classList.remove('on'); if (lenis && !locked) lenis.start(); }
   $$('[data-sheet]').forEach(function(b){ b.addEventListener('click', function(){
     if (mobile()) return openSheet();
     stop(); var p = slides[cur].querySelector('.panel'); p.animate && p.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.03)' }, { transform: 'scale(1)' }], { duration: 500, easing: 'ease-out' });
@@ -1017,12 +1039,27 @@ footer .soc{display:flex;flex-wrap:wrap;gap:10px 18px}
   /* Vidéo YouTube en fond (slide 1) */
   var vbox = $('#video');
   if (vbox && !reduce && navigator.connection?.saveData !== true) {
-    var id = vbox.dataset.yt;
-    var f = document.createElement('iframe');
-    f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&mute=1&loop=1&playlist=' + id + '&controls=0&disablekb=1&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&start=5';
-    f.title = 'Saint-Jérôme en vidéo'; f.setAttribute('allow', 'autoplay; encrypted-media'); f.setAttribute('tabindex', '-1'); f.setAttribute('aria-hidden', 'true');
-    f.addEventListener('load', function(){ setTimeout(function(){ vbox.classList.add('ready'); }, 900); });
-    vbox.appendChild(f);
+    // La vidéo reste cachée tant qu'elle ne joue pas vraiment (pas d'écran de chargement ni de titre YouTube)
+    var id = vbox.dataset.yt, START = 5, holder = document.createElement('div'), player, loopT;
+    vbox.appendChild(holder);
+    window.onYouTubeIframeAPIReady = function(){
+      player = new YT.Player(holder, {
+        videoId: id, host: 'https://www.youtube-nocookie.com',
+        playerVars: { autoplay: 1, mute: 1, controls: 0, disablekb: 1, modestbranding: 1, playsinline: 1, rel: 0, iv_load_policy: 3, fs: 0, start: START },
+        events: {
+          onReady: function(e){ var f = e.target.getIframe(); f.setAttribute('tabindex', '-1'); f.setAttribute('aria-hidden', 'true'); f.title = 'Saint-Jérôme en vidéo'; e.target.mute(); e.target.playVideo(); },
+          onStateChange: function(e){
+            if (e.data === YT.PlayerState.PLAYING) {
+              setTimeout(function(){ vbox.classList.add('ready'); }, 400);
+              // boucle propre : retour au début juste avant la fin (pas d'écran noir ni de suggestions)
+              clearInterval(loopT);
+              loopT = setInterval(function(){ var d = player.getDuration(), t = player.getCurrentTime(); if (d && t > d - 1.2) player.seekTo(START, true); }, 500);
+            } else if (e.data === YT.PlayerState.ENDED) { player.seekTo(START, true); player.playVideo(); }
+          }
+        }
+      });
+    };
+    var tag = document.createElement('script'); tag.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(tag);
   }
 
   /* =====================================================
@@ -1113,6 +1150,8 @@ footer .soc{display:flex;flex-wrap:wrap;gap:10px 18px}
     condo: '<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/>',
     plex: '<rect x="3" y="8" width="8" height="13"/><rect x="13" y="3" width="8" height="18"/>'
   };
+  var PHOTO = { maison: 'assets/maisons-saint-jerome.webp', condo: 'assets/saint-jerome-centre-ville.webp', plex: 'assets/immeuble-saint-jerome.webp' };
+  function photoPos(i){ return ['20% 60%', '50% 60%', '80% 60%', '35% 40%', '65% 40%'][i % 5]; }
   var TINT = { maison: 'linear-gradient(135deg,#C4A47E,#8a6f4e)', condo: 'linear-gradient(135deg,#3a3a3a,#1a1a1a)', plex: 'linear-gradient(135deg,#a88a63,#3d3325)' };
   var filt = { t: 'tous', lo: 150000, hi: 1200000, secteurs: [] };
   var map = null, markers = [], listEl = $('#list'), mcount = $('#mcount');
@@ -1130,7 +1169,7 @@ footer .soc{display:flex;flex-wrap:wrap;gap:10px 18px}
     LISTINGS.forEach(function(l, i){
       var icon = L.divIcon({ className: '', html: '<span class="pin ' + l.t + '" data-i="' + i + '">' + k$(l.p) + '</span>', iconSize: [0, 0] });
       var m = L.marker([l.lat, l.lng], { icon: icon, riseOnHover: true });
-      m.bindPopup('<div class="pop"><b>' + money(l.p) + '</b><br>' + l.titre + '<br><span style="color:#6b665f">' + l.s + ' · ' + l.ch + ' ch. · ' + l.sdb + ' sdb</span><br><a href="#" data-ask="' + i + '">Demander une visite →</a></div>');
+      m.bindPopup('<div class="pop"><div class="ill" style="background-image:url(' + PHOTO[l.t] + ');background-position:' + photoPos(i) + '"><small>Illustration</small></div><b>' + money(l.p) + '</b><br>' + l.titre + '<br><span style="color:#6b665f">' + l.s + ' · ' + l.ch + ' ch. · ' + l.sdb + ' sdb</span><br><a href="#" data-ask="' + i + '">Demander une visite →</a></div>');
       m.on('mouseover', function(){ hl(i, true); }); m.on('mouseout', function(){ hl(i, false); });
       markers[i] = m;
     });
@@ -1155,7 +1194,7 @@ footer .soc{display:flex;flex-wrap:wrap;gap:10px 18px}
     shown.sort(function(a, b){ return LISTINGS[a].p - LISTINGS[b].p; });
     listEl.innerHTML = shown.length ? shown.map(function(i){
       var l = LISTINGS[i];
-      return '<button type="button" class="item" data-i="' + i + '"><span class="ph" style="background:' + TINT[l.t] + '"><svg viewBox="0 0 24 24">' + ICONS[l.t] + '</svg></span><span><b>' + money(l.p) + '</b><span class="t">' + l.titre + '</span><span class="m">' + l.s + ' · ' + l.ch + ' ch. · ' + l.sdb + ' sdb' + (l.u ? ' · ' + l.u + ' log.' : '') + '</span></span></button>';
+      return '<button type="button" class="item" data-i="' + i + '"><span class="ph" style="background-image:url(' + PHOTO[l.t] + ');background-position:' + photoPos(i) + '"><small>Illustration</small></span><span><b>' + money(l.p) + '</b><span class="t">' + l.titre + '</span><span class="m">' + l.s + ' · ' + l.ch + ' ch. · ' + l.sdb + ' sdb' + (l.u ? ' · ' + l.u + ' log.' : '') + '</span></span></button>';
     }).join('') : '<div class="empty">Aucune propriété dans ces critères pour l’instant.<br><a href="#" data-go-buy style="color:var(--or);font-weight:600">Recevoir une alerte dès qu’il y en a une →</a></div>';
     $$('.item', listEl).forEach(function(b){
       var i = +b.dataset.i;
