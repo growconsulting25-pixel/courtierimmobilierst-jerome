@@ -159,12 +159,13 @@ em.a{font-family:var(--accent);font-style:italic;font-weight:500;color:var(--or)
 .slide.on .blueprint svg .dr{stroke-dashoffset:0}
 
 /* Contenu */
-.inner{position:relative;z-index:4;height:100%;max-width:1400px;margin:0 auto;padding:110px 28px 140px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.85fr) 420px;align-items:center;gap:24px}
-.slide[data-k="vendre"] .inner{grid-template-columns:minmax(0,1.3fr) minmax(0,.4fr) 420px}
+.inner{position:relative;z-index:4;height:100%;max-width:1400px;margin:0 auto;padding:110px 28px 150px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr) 400px;align-items:center;gap:24px}
+.slide[data-k="vendre"] .inner{grid-template-columns:minmax(0,1.3fr) minmax(0,.4fr) 400px}
 .copy{grid-column:1;max-width:620px}
 .tagline{display:flex;align-items:center;gap:14px;margin-bottom:24px}
 .tagline .num{font-family:var(--titre);font-weight:800;font-size:12px;color:var(--noir);background:var(--or);border-radius:999px;padding:5px 11px;letter-spacing:.08em}
-.copy h1,.copy h2{font-size:clamp(2.3rem,4.1vw,3.9rem);font-weight:800;margin-bottom:20px}
+.copy h1,.copy h2{font-size:clamp(2.2rem,3.7vw,3.6rem);font-weight:800;margin-bottom:20px}
+.copy h2{font-size:clamp(2.1rem,3.3vw,3.25rem)}
 .ln{display:block;overflow:hidden;padding-bottom:.06em;margin-bottom:-.06em}
 .ln > span{display:inline-block;transform:translateY(110%);transition:transform 1.1s var(--ease)}
 .slide.on .ln > span{transform:none}
@@ -185,8 +186,8 @@ em.a{font-family:var(--accent);font-style:italic;font-weight:500;color:var(--or)
 .cta:hover svg{transform:translateX(4px)}
 .cta-2{display:inline-flex;align-items:center;gap:10px;color:#fff;font-weight:500;font-size:.95rem;padding:14px 8px;border-bottom:1px solid rgba(255,255,255,.25);transition:border-color .3s}
 .cta-2:hover{border-color:var(--or)}
-.stats{display:flex;gap:34px;margin-top:30px}
-@media (max-height:820px){.stats{display:none}}
+.stats{display:flex;gap:34px;margin-top:30px;padding-top:22px;border-top:1px solid rgba(255,255,255,.12);width:fit-content}
+@media (max-height:780px){.stats{display:none}}
 .stats div b{display:block;font-family:var(--titre);font-size:1.5rem;font-weight:800}
 .stats div span{font-size:.78rem;color:rgba(255,255,255,.55);letter-spacing:.04em}
 
@@ -195,7 +196,7 @@ em.a{font-family:var(--accent);font-style:italic;font-weight:500;color:var(--or)
 .christine img{height:100%;width:auto;max-width:none;filter:drop-shadow(0 30px 60px rgba(0,0,0,.55));-webkit-mask-image:linear-gradient(to bottom,#000 78%,transparent 99%);mask-image:linear-gradient(to bottom,#000 78%,transparent 99%);opacity:0;transform:translateX(60px) scale(.98);transition:opacity 1.1s var(--ease),transform 1.4s var(--ease)}
 .slide.on .christine img{opacity:1;transform:none;transition-delay:.75s}
 .slide.leaving .christine img{opacity:0;transform:translateX(-40px);transition-duration:.6s;transition-delay:0s}
-.christine .sig{position:absolute;left:-34%;top:30%;background:rgba(17,17,17,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px 16px;white-space:nowrap;opacity:0;transform:translateY(14px);transition:all .9s var(--ease)}
+.christine .sig{position:absolute;left:50%;top:-6%;translate:-50% 0;text-align:center;background:rgba(17,17,17,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px 16px;white-space:nowrap;opacity:0;transform:translateY(14px);transition:all .9s var(--ease)}
 .slide.on .christine .sig{opacity:1;transform:none;transition-delay:1.3s}
 .christine .sig b{display:block;font-family:var(--titre);font-size:.9rem}
 .christine .sig span{font-size:.74rem;color:var(--or)}
@@ -509,6 +510,11 @@ footer .soc{display:flex;flex-wrap:wrap;gap:10px 18px}
           <button type="button" class="cta open-sheet" data-sheet>Évaluer ma propriété <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
           <a class="cta-2" href="tel:+15144440204">ou appelez le 514-444-0204</a>
         </div>
+        <div class="stats fade f3">
+          <div><b>24 h</b><span>pour votre évaluation</span></div>
+          <div><b>0 $</b><span>sans engagement</span></div>
+          <div><b>100 %</b><span>local, Laurentides</span></div>
+        </div>
       </div>
 
       <form class="panel" id="f-vendre" name="vendeur-st-jerome" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate data-total="4">
@@ -579,7 +585,7 @@ footer .soc{display:flex;flex-wrap:wrap;gap:10px 18px}
     <div class="inner">
       <div class="copy">
         <div class="tagline fade"><span class="num">02</span><span class="eyebrow">Acheter à Saint-Jérôme</span></div>
-        <h2><span class="ln"><span>Trouvez la maison</span></span><span class="ln"><span>qui vous <em class="a">ressemble</em>.</span></span></h2>
+        <h2><span class="ln"><span>Trouvez la maison</span></span><span class="ln"><span>qui vous <em class="a">ressemble</em>,</span></span><span class="ln"><span>sans mauvaise surprise.</span></span></h2>
         <p class="lead fade f2">Dites-nous ce que vous cherchez : les propriétés de votre budget s’affichent sur la carte de Saint-Jérôme. Et à chaque visite, Christine repère ce que d’autres ne voient pas.</p>
         <div class="row fade f3">
           <button type="button" class="cta open-sheet" data-sheet>Lancer ma recherche <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
@@ -588,6 +594,7 @@ footer .soc{display:flex;flex-wrap:wrap;gap:10px 18px}
       </div>
       <div class="christine" aria-hidden="true">
         <img src="assets/christine-duquette-detouree.webp" alt="" width="617" height="941" loading="lazy">
+        <div class="sig"><b>Christine Duquette</b><span>Votre courtière à Saint-Jérôme</span></div>
       </div>
 
       <form class="panel" id="f-acheter" name="acheteur-st-jerome" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate data-total="4">
@@ -679,7 +686,7 @@ footer .soc{display:flex;flex-wrap:wrap;gap:10px 18px}
     <div class="inner">
       <div class="copy">
         <div class="tagline fade"><span class="num">03</span><span class="eyebrow">Investir à Saint-Jérôme</span></div>
-        <h2><span class="ln"><span>Un plex qui</span></span><span class="ln"><span><em class="a">rapporte</em> vraiment.</span></span></h2>
+        <h2><span class="ln"><span>Votre prochain plex</span></span><span class="ln"><span>doit <em class="a">rapporter</em>,</span></span><span class="ln"><span>pas juste paraître bien.</span></span></h2>
         <p class="lead fade f2">Testez un immeuble en 30 secondes : multiplicateur, rendement et liquidité mensuelle. Christine trouve ensuite les plex de Saint-Jérôme qui passent vraiment le test.</p>
         <div class="row fade f3">
           <button type="button" class="cta open-sheet" data-sheet>Calculer mon rendement <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
@@ -688,6 +695,7 @@ footer .soc{display:flex;flex-wrap:wrap;gap:10px 18px}
       </div>
       <div class="christine" aria-hidden="true">
         <img src="assets/christine-duquette-detouree.webp" alt="" width="617" height="941" loading="lazy">
+        <div class="sig"><b>Christine Duquette</b><span>Plex & immeubles à revenus</span></div>
       </div>
 
       <form class="panel" id="f-investir" name="investisseur-st-jerome" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate data-total="3">
