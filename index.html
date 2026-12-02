@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Courtier immobilier Saint-Jérôme | Christine Duquette – Via Capitale</title>
 <meta name="description" content="Christine Duquette, courtière immobilière à Saint-Jérôme (Via Capitale Expertise). Évaluation gratuite de votre maison en 24 h, négociation serrée et expertise en construction. 514-444-0204.">
-<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://christineduquette.com/courtier-immobilier-saint-jerome">
 <meta name="geo.region" content="CA-QC">
 <meta name="geo.placename" content="Saint-Jérôme">
@@ -344,11 +344,15 @@ section.pad{padding:120px 0}
 .item b{font-family:var(--titre);font-size:1.05rem;font-weight:800;display:block}
 .item .t{display:block;font-size:.88rem;font-weight:600;margin:2px 0}
 .item .m{display:block;font-size:.78rem;color:var(--gris)}
+.more{width:100%;padding:14px;border-radius:14px;border:1.5px dashed var(--or);color:var(--texte);font-family:var(--titre);font-weight:600;font-size:.85rem;transition:background .3s}
+.more:hover{background:#fff}
+.item .m em{font-style:normal;color:var(--or)}
 .empty{padding:40px 20px;text-align:center;color:var(--gris);background:#fff;border-radius:18px}
 .demo{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:.8rem;color:var(--gris);line-height:1.55}
 .demo svg{flex:none;width:16px;height:16px;stroke:var(--or);margin-top:2px}
 .pin{background:var(--noir-2);color:#fff;font-family:var(--titre);font-weight:700;font-size:12px;padding:6px 10px;border-radius:999px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.3);transform:translate(-50%,-50%);display:inline-block;transition:all .25s var(--ease);border:2px solid #fff}
 .pin.plex{background:var(--or)}
+.pin.terrain{background:#5f6f52}
 .pin.hl{background:#fff;color:var(--noir);transform:translate(-50%,-50%) scale(1.15);border-color:var(--or)}
 .leaflet-div-icon{background:none;border:0}
 .leaflet-popup-content-wrapper{border-radius:16px;font-family:var(--corps)}
@@ -646,8 +650,8 @@ footer .soc{display:flex;flex-wrap:wrap;gap:10px 18px}
             <div class="range-out"><b class="rlabel">300 k$ – 650 k$</b><span>prix</span></div>
             <div class="dual" data-dual>
               <div class="track"></div><div class="fill"></div>
-              <input type="range" min="150000" max="1200000" step="10000" value="300000" aria-label="Prix minimum">
-              <input type="range" min="150000" max="1200000" step="10000" value="650000" aria-label="Prix maximum">
+              <input type="range" min="100000" max="2000000" step="10000" value="300000" aria-label="Prix minimum">
+              <input type="range" min="100000" max="2000000" step="10000" value="650000" aria-label="Prix maximum">
             </div>
             <div class="match"><b class="mcount">0</b><span>propriétés correspondent à votre recherche sur la carte</span></div>
             <button type="button" class="go alt show-map">Voir sur la carte <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
@@ -802,13 +806,14 @@ footer .soc{display:flex;flex-wrap:wrap;gap:10px 18px}
         <span class="chip"><input type="radio" name="ft" id="ft1" value="maison"><label for="ft1">Maisons</label></span>
         <span class="chip"><input type="radio" name="ft" id="ft2" value="condo"><label for="ft2">Condos</label></span>
         <span class="chip"><input type="radio" name="ft" id="ft3" value="plex"><label for="ft3">Plex</label></span>
+        <span class="chip"><input type="radio" name="ft" id="ft4" value="terrain"><label for="ft4">Terrains</label></span>
       </div>
       <div class="budget">
         <div class="range-out"><b class="rlabel" id="mlabel">Tous les prix</b><span>prix</span></div>
         <div class="dual" id="mdual" data-dual>
           <div class="track"></div><div class="fill"></div>
-          <input type="range" min="150000" max="1200000" step="10000" value="150000" aria-label="Prix minimum">
-          <input type="range" min="150000" max="1200000" step="10000" value="1200000" aria-label="Prix maximum">
+          <input type="range" min="100000" max="2000000" step="10000" value="100000" aria-label="Prix minimum">
+          <input type="range" min="100000" max="2000000" step="10000" value="2000000" aria-label="Prix maximum">
         </div>
       </div>
       <div class="count"><b id="mcount">0</b> propriétés</div>
@@ -817,7 +822,7 @@ footer .soc{display:flex;flex-wrap:wrap;gap:10px 18px}
       <div id="map" role="region" aria-label="Carte des propriétés à Saint-Jérôme"></div>
       <div class="list" id="list"></div>
     </div>
-    <p class="demo"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>Propriétés présentées à titre d’exemple. Les inscriptions réelles s’afficheront ici dès que le flux de données autorisé sera branché. Pour une liste à jour, demandez-la à Christine.</p>
+    <p class="demo"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>Démonstration : inscriptions publiques relevées sur Centris le 2 décembre 2026. Prix et statut à valider sur chaque fiche Centris. Les photos sont des illustrations. Pour une liste à jour, demandez-la à Christine.</p>
   </div>
 </section>
 
@@ -1121,61 +1126,53 @@ footer .soc{display:flex;flex-wrap:wrap;gap:10px 18px}
   }
 
   /* =====================================================
-     CARTE (données d’exemple — à remplacer par un flux autorisé)
+     CARTE — DÉMONSTRATION
+     Inscriptions publiques relevées sur Centris le 2026-12-02, pour présentation.
+     À remplacer par le flux autorisé (APCIQ / Source.immo) avant toute mise en ligne publique.
      ===================================================== */
-  var LISTINGS = [
-    { t: 'maison', titre: 'Bungalow rénové', s: 'Bellefeuille', p: 429000, ch: 3, sdb: 1, lat: 45.8123, lng: -74.0610 },
-    { t: 'maison', titre: 'Cottage avec garage', s: 'Bellefeuille', p: 589000, ch: 4, sdb: 2, lat: 45.8185, lng: -74.0705 },
-    { t: 'maison', titre: 'Maison à étages, cour boisée', s: 'Bellefeuille', p: 649000, ch: 4, sdb: 3, lat: 45.8240, lng: -74.0790 },
-    { t: 'maison', titre: 'Plain-pied, sous-sol fini', s: 'Lafontaine', p: 449000, ch: 3, sdb: 2, lat: 45.7985, lng: -74.0280 },
-    { t: 'maison', titre: 'Jumelé récent', s: 'Lafontaine', p: 399000, ch: 3, sdb: 1, lat: 45.8045, lng: -74.0355 },
-    { t: 'maison', titre: 'Maison familiale près des écoles', s: 'Lafontaine', p: 519000, ch: 4, sdb: 2, lat: 45.8090, lng: -74.0220 },
-    { t: 'maison', titre: 'Bungalow, grand terrain', s: 'Saint-Antoine', p: 375000, ch: 3, sdb: 1, lat: 45.7640, lng: -73.9930 },
-    { t: 'maison', titre: 'Split-level avec piscine', s: 'Saint-Antoine', p: 485000, ch: 4, sdb: 2, lat: 45.7590, lng: -73.9820 },
-    { t: 'maison', titre: 'Maison neuve clé en main', s: 'Prévost', p: 699000, ch: 4, sdb: 3, lat: 45.8680, lng: -74.0800 },
-    { t: 'maison', titre: 'Propriété champêtre', s: 'Prévost', p: 865000, ch: 5, sdb: 3, lat: 45.8790, lng: -74.0650 },
-    { t: 'maison', titre: 'Cottage contemporain', s: 'Mirabel', p: 739000, ch: 4, sdb: 3, lat: 45.7350, lng: -74.0450 },
-    { t: 'condo', titre: 'Condo lumineux, 2 cc', s: 'Centre-ville', p: 279000, ch: 2, sdb: 1, lat: 45.7790, lng: -74.0020 },
-    { t: 'condo', titre: 'Condo près de la gare', s: 'Centre-ville', p: 249000, ch: 1, sdb: 1, lat: 45.7752, lng: -74.0060 },
-    { t: 'condo', titre: 'Penthouse vue rivière', s: 'Centre-ville', p: 389000, ch: 2, sdb: 2, lat: 45.7830, lng: -73.9985 },
-    { t: 'condo', titre: 'Condo avec stationnement', s: 'Lafontaine', p: 315000, ch: 2, sdb: 1, lat: 45.7950, lng: -74.0150 },
-    { t: 'plex', titre: 'Duplex bien entretenu', s: 'Centre-ville', p: 529000, ch: 5, sdb: 2, u: 2, lat: 45.7770, lng: -73.9950 },
-    { t: 'plex', titre: 'Triplex, 3 × 5½', s: 'Centre-ville', p: 749000, ch: 6, sdb: 3, u: 3, lat: 45.7815, lng: -74.0090 },
-    { t: 'plex', titre: 'Quintuplex rénové', s: 'Saint-Antoine', p: 1095000, ch: 9, sdb: 5, u: 5, lat: 45.7700, lng: -73.9880 },
-    { t: 'plex', titre: 'Triplex avec garage', s: 'Lafontaine', p: 689000, ch: 6, sdb: 3, u: 3, lat: 45.8010, lng: -74.0190 },
-    { t: 'plex', titre: 'Duplex, sous-sol aménagé', s: 'Bellefeuille', p: 575000, ch: 5, sdb: 2, u: 2, lat: 45.8150, lng: -74.0540 }
-  ];
+  var PMIN = 100000, PMAX = 2000000;
+  var LISTINGS = [{"id":"11817526","t":"terrain","type":"Terrain","adr":"715, Rue De Martigny Ouest","p":1399000,"ch":null,"sdb":null,"terrain":"42 280 pc","u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/11817526","lng":-74.00683229999999,"lat":45.78025229999997},{"id":"21993776","t":"condo","type":"Condo","adr":"485, Rue Rochon, app. 104","p":275000,"ch":2,"sdb":2,"terrain":null,"u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/21993776","lng":-74.0149202,"lat":45.77791730000001},{"id":"26400724","t":"maison","type":"Maison","adr":"1618, Rue des Violoncelles","p":449000,"ch":null,"sdb":null,"terrain":null,"u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/26400724","lng":-73.97026169999998,"lat":45.7748292},{"id":"9741325","t":"maison","type":"Maison","adr":"1480, Avenue du Parc","p":429900,"ch":null,"sdb":null,"terrain":null,"u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/9741325"},{"id":"25048748","t":"condo","type":"Condo","adr":"2079, Rue Schulz, app. 6","p":274900,"ch":null,"sdb":null,"terrain":null,"u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/25048748","lng":-73.99543829999999,"lat":45.81480590000001},{"id":"21662759","t":"maison","type":"Maison","adr":"714, Rue René-Gascon","p":649000,"ch":null,"sdb":null,"terrain":null,"u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/21662759","lng":-73.99067259999998,"lat":45.77998869999999},{"id":"28562709","t":"terrain","type":"Terrain","adr":"105Z, Rue Saint-Hubert","p":494900,"ch":null,"sdb":null,"terrain":"6 220 pc","u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/28562709","lng":-74.00373209999998,"lat":45.77068109999999},{"id":"9735650","t":"maison","type":"Maison","adr":"261, Rue de la Châtelaine","p":557000,"ch":null,"sdb":null,"terrain":null,"u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/9735650"},{"id":"24123849","t":"maison","type":"Maison","adr":"109, 105e Avenue","p":575000,"ch":5,"sdb":2,"terrain":null,"u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/24123849","lng":-74.00890700000002,"lat":45.799496499999975},{"id":"9952537","t":"maison","type":"Maison","adr":"1267, Rue des Îles","p":934895,"ch":null,"sdb":null,"terrain":null,"u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/9952537","lng":-74.03558859999998,"lat":45.748826099999974},{"id":"14512381","t":"condo","type":"Condo","adr":"785, Rue Filion, app. 101","p":274900,"ch":null,"sdb":null,"terrain":null,"u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/14512381","lng":-73.99134759999998,"lat":45.78740299999998},{"id":"23497924","t":"maison","type":"Maison","adr":"105, Rue Saint-Hubert","p":494900,"ch":null,"sdb":null,"terrain":null,"u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/23497924","lng":-74.00253209999998,"lat":45.77158109999999},{"id":"23017382","t":"maison","type":"Maison","adr":"102, 107e Avenue","p":445000,"ch":4,"sdb":1,"terrain":"6 500 pc","u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/23017382","lng":-74.00868730000002,"lat":45.80106380000001},{"id":"23558963","t":"terrain","type":"Terrain","adr":"206, Rue Labelle","p":1895000,"ch":null,"sdb":null,"terrain":"27 480 pc","u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/23558963","lng":-74.0038126,"lat":45.786402399999986},{"id":"23568580","t":"plex","type":"Triplex","adr":"577 - 579A, Rue Labelle","p":1375000,"ch":2,"sdb":1,"terrain":null,"u":3,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/23568580","lng":-74.0026126,"lat":45.78730239999999},{"id":"21851669","t":"terrain","type":"Terrain","adr":"591, Rue Labelle","p":1375000,"ch":null,"sdb":null,"terrain":"17 414 pc","u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/21851669","lng":-74.0062126,"lat":45.78730239999999},{"id":"23719396","t":"plex","type":"Duplex","adr":"2049Z - 2051Z, boulevard du Curé-Labelle","p":699000,"ch":3,"sdb":1,"terrain":null,"u":2,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/23719396","lng":-74.00871840000002,"lat":45.79409559999999},{"id":"9534879","t":"maison","type":"Maison","adr":"680, Rue Chénier","p":439900,"ch":null,"sdb":null,"terrain":null,"u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/9534879"},{"id":"13572022","t":"plex","type":"Triplex","adr":"297 - 301, Rue des Pins","p":739900,"ch":2,"sdb":1,"terrain":null,"u":3,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/13572022","lng":-74.0019762,"lat":45.79146530000003},{"id":"28118228","t":"condo","type":"Cottage","adr":"1100, boulevard du Grand-Héron, app. 14","p":119900,"ch":1,"sdb":1,"terrain":null,"u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/28118228","lng":-74.02568810000002,"lat":45.75097440000002},{"id":"16930561","t":"terrain","type":"Terrain","adr":"621Z, Rue du Domaine","p":850000,"ch":null,"sdb":null,"terrain":"34 706 pc","u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/16930561","lng":-73.99257410000001,"lat":45.778636000000006},{"id":"11514046","t":"plex","type":"Maison / duplex","adr":"1448 - 1450, Avenue du Parc","p":549900,"ch":2,"sdb":1,"terrain":"3 300 pc","u":2,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/11514046"},{"id":"19608922","t":"maison","type":"Maison","adr":"169, Rue Laflamme","p":545000,"ch":4,"sdb":2,"terrain":"6 297 pc","u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/19608922","lng":-74.01268859999999,"lat":45.7813142},{"id":"19579630","t":"plex","type":"Maison / immeuble à revenus","adr":"1204 - 1206, Avenue des Capucines","p":629900,"ch":3,"sdb":1,"terrain":"6 322 pc","u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/19579630","lng":-73.97238040000002,"lat":45.761010999999996},{"id":"28502864","t":"plex","type":"Duplex","adr":"187 - 187A, boulevard des Hauteurs","p":899900,"ch":4,"sdb":2,"terrain":null,"u":2,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/28502864","lng":-74.01763039999997,"lat":45.82451789999999},{"id":"14879061","t":"plex","type":"Quadruplex","adr":"748 - 754, 112e Avenue","p":845000,"ch":1,"sdb":1,"terrain":null,"u":4,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/14879061","lng":-74.00205060000002,"lat":45.80660390000003},{"id":"20433908","t":"plex","type":"Quadruplex","adr":"740 - 746, 112e Avenue","p":775000,"ch":1,"sdb":1,"terrain":null,"u":4,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/20433908","lng":-74.00085060000002,"lat":45.80750390000003},{"id":"27220087","t":"condo","type":"Condo","adr":"420, Rue du Maçon, app. 407","p":359000,"ch":2,"sdb":1,"terrain":null,"u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/27220087","lng":-74.04726596770965,"lat":45.80103510122005},{"id":"10686294","t":"condo","type":"Condo","adr":"2652, Rue Schulz","p":285000,"ch":2,"sdb":1,"terrain":null,"u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/10686294","lng":-73.99423829999999,"lat":45.81570590000001},{"id":"19348788","t":"condo","type":"Condo","adr":"159, 100e Avenue","p":249000,"ch":2,"sdb":1,"terrain":null,"u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/19348788","lng":-74.0053307,"lat":45.79529059999999},{"id":"17732023","t":"condo","type":"Condo","adr":"2368, boulevard Lafontaine, app. 201","p":310000,"ch":null,"sdb":null,"terrain":null,"u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/17732023","lng":-74.00405089999998,"lat":45.804890899999975},{"id":"19184790","t":"condo","type":"Condo","adr":"2642, Rue Schulz","p":315000,"ch":2,"sdb":1,"terrain":null,"u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/19184790","lng":-73.99783829999998,"lat":45.81570590000001},{"id":"19618353","t":"maison","type":"Maison","adr":"2912, Rue Schulz","p":950000,"ch":5,"sdb":3,"terrain":null,"u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/19618353","lng":-73.9930383,"lat":45.81390590000001},{"id":"23456409","t":"maison","type":"Maison","adr":"163, 119e Avenue","p":739291,"ch":2,"sdb":2,"terrain":null,"u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/23456409","lng":-74.01161189999999,"lat":45.81439769999997},{"id":"23037746","t":"maison","type":"Maison","adr":"104, Rue Cécile","p":489000,"ch":4,"sdb":1,"terrain":null,"u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/23037746"},{"id":"26367800","t":"condo","type":"Condo","adr":"1000, Rue Melançon, app. 1","p":269000,"ch":2,"sdb":1,"terrain":null,"u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/26367800"},{"id":"13614677","t":"maison","type":"Maison","adr":"138, 119e Avenue","p":549900,"ch":3,"sdb":2,"terrain":null,"u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/13614677","lng":-74.0104119,"lat":45.815297699999974},{"id":"25086549","t":"plex","type":"Triplex","adr":"185 - 189, Rue de la Comtesse","p":809000,"ch":2,"sdb":1,"terrain":null,"u":3,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/25086549","lng":-74.0006391,"lat":45.797922700000015},{"id":"16373659","t":"maison","type":"Maison","adr":"400, Rue du Tonnelier","p":609000,"ch":4,"sdb":2,"terrain":null,"u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/16373659","lng":-73.9920957,"lat":45.8025131},{"id":"19998066","t":"condo","type":"Condo","adr":"2417, Rue Schulz","p":345000,"ch":3,"sdb":1,"terrain":null,"u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/19998066","lng":-73.9990383,"lat":45.81570590000001},{"id":"13519137","t":"maison","type":"Maison","adr":"143, Rue Raphaël","p":550000,"ch":4,"sdb":3,"terrain":null,"u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/13519137","lng":-74.00099310000002,"lat":45.799624800000004},{"id":"18589409","t":"plex","type":"Triplex","adr":"2111 - 2115, Rue Marie-Claire","p":1079000,"ch":3,"sdb":1,"terrain":null,"u":3,"rev":61860,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/18589409","lng":-73.99465700000002,"lat":45.80265170000001},{"id":"10185336","t":"terrain","type":"Terrain","adr":"Rue du Bassin","p":350000,"ch":null,"sdb":null,"terrain":"21 533 pc","u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/10185336"},{"id":"15356154","t":"plex","type":"Triplex","adr":"205 - 209, Rue du Granit","p":999998,"ch":3,"sdb":1,"terrain":null,"u":3,"rev":60900,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/15356154","lng":-73.99438170000002,"lat":45.80200769999999},{"id":"27614571","t":"plex","type":"Triplex","adr":"2134 - 2138, boulevard du Curé-Labelle","p":890000,"ch":4,"sdb":1,"terrain":null,"u":3,"rev":81948,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/27614571","lng":-74.00751840000002,"lat":45.79499559999999},{"id":"10272646","t":"plex","type":"Duplex","adr":"22 - 22A, boulevard des Hauteurs","p":499900,"ch":3,"sdb":2,"terrain":null,"u":2,"rev":35400,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/10272646","lng":-74.01643039999998,"lat":45.82541789999999},{"id":"20515560","t":"condo","type":"Condo","adr":"400, Rue du Maçon, app. 112","p":249900,"ch":1,"sdb":2,"terrain":null,"u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/20515560","lng":-74.04606596770965,"lat":45.80193510122005},{"id":"23485226","t":"plex","type":"Duplex","adr":"2136 - 2138, Rue de Chambly","p":869900,"ch":1,"sdb":1,"terrain":null,"u":2,"rev":60240,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/23485226","lng":-73.99835130000002,"lat":45.80097280000001},{"id":"10082157","t":"maison","type":"Maison","adr":"80, Avenue Forget","p":825000,"ch":3,"sdb":2,"terrain":null,"u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/10082157","lng":-74.00387710000001,"lat":45.814438499999994},{"id":"28347141","t":"plex","type":"Triplex","adr":"93 - 93B, Rue Michel","p":549900,"ch":3,"sdb":1,"terrain":null,"u":3,"rev":32520,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/28347141"},{"id":"25479894","t":"condo","type":"Condo","adr":"2405, Rue Schulz","p":315000,"ch":2,"sdb":1,"terrain":null,"u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/25479894","lng":-73.99183829999998,"lat":45.81570590000001},{"id":"22351470","t":"maison","type":"Maison","adr":"380, Rue des Eaux-Vives","p":1149000,"ch":5,"sdb":4,"terrain":null,"u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/22351470","lng":-74.02135559999999,"lat":45.8056962},{"id":"10680946","t":"plex","type":"Quadruplex","adr":"162 - 168, Rue Josée","p":899000,"ch":1,"sdb":1,"terrain":null,"u":4,"rev":43380,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/10680946"},{"id":"14813128","t":"condo","type":"Condo","adr":"420, Rue du Maçon, app. 205","p":349900,"ch":2,"sdb":1,"terrain":null,"u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/14813128","lng":-74.04966596770964,"lat":45.80193510122005},{"id":"11517884","t":"maison","type":"Maison","adr":"200, 115e Avenue","p":549900,"ch":3,"sdb":2,"terrain":null,"u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/11517884","lng":-74.00613759999999,"lat":45.81011849999999},{"id":"15340938","t":"maison","type":"Maison","adr":"409, Rue du Tonnelier","p":639900,"ch":4,"sdb":3,"terrain":null,"u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/15340938","lng":-73.9908957,"lat":45.8034131},{"id":"15995625","t":"plex","type":"Duplex","adr":"202 - 204, 106e Avenue","p":849000,"ch":1,"sdb":1,"terrain":null,"u":2,"rev":56928,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/15995625","lng":-74.006459,"lat":45.80050219999998},{"id":"15574310","t":"plex","type":"Duplex","adr":"615 - 615A, Rue Fournier","p":529000,"ch":2,"sdb":1,"terrain":null,"u":2,"rev":28620,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/15574310","lng":-74.0009212,"lat":45.787755600000025},{"id":"17035773","t":"plex","type":"Duplex","adr":"449 - 451, Rue Ouimet","p":399900,"ch":1,"sdb":null,"terrain":null,"u":2,"rev":38400,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/17035773","lng":-73.9919999,"lat":45.783833500000014},{"id":"26656386","t":"plex","type":"Duplex","adr":"1448Z - 1450Z, Avenue du Parc","p":549900,"ch":2,"sdb":1,"terrain":"3 300 pc","u":2,"rev":34800,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/26656386","lat":45.77287,"lng":-73.974285},{"id":"25648340","t":"plex","type":"Duplex","adr":"585 - 587, Rue Chapleau","p":499999,"ch":3,"sdb":2,"terrain":null,"u":2,"rev":27492,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/25648340","lng":-73.99444469999997,"lat":45.783364199999994},{"id":"13347113","t":"plex","type":"Duplex","adr":"968Z, Rue du Buisson","p":949900,"ch":5,"sdb":3,"terrain":null,"u":2,"rev":18600,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/13347113","lng":-74.02726689999997,"lat":45.75319810000002},{"id":"20400853","t":"plex","type":"Duplex","adr":"636 - 638, 8e Avenue","p":675000,"ch":2,"sdb":1,"terrain":null,"u":2,"rev":42660,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/20400853"},{"id":"28442513","t":"plex","type":"Duplex","adr":"1000Z, Rue Dupéré","p":749000,"ch":4,"sdb":2,"terrain":null,"u":2,"rev":52800,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/28442513","lng":-74.06218100000001,"lat":45.795058299999994},{"id":"23440524","t":"plex","type":"Duplex","adr":"751 - 753, 17e Avenue","p":675000,"ch":5,"sdb":1,"terrain":null,"u":2,"rev":40200,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/23440524"},{"id":"26471179","t":"plex","type":"Duplex","adr":"576 - 578, Rue Ouimet","p":599900,"ch":3,"sdb":1,"terrain":null,"u":2,"rev":23640,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/26471179","lng":-73.9907999,"lat":45.784733500000016},{"id":"10279486","t":"plex","type":"Duplex","adr":"1597 - 1599, Montée Sainte-Thérèse","p":664900,"ch":3,"sdb":1,"terrain":null,"u":2,"rev":35520,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/10279486"},{"id":"23841575","t":"plex","type":"Duplex","adr":"52 - 54, Rue Boyer","p":584900,"ch":2,"sdb":1,"terrain":null,"u":2,"rev":40560,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/23841575","lng":-74.00672789999999,"lat":45.77237070000001},{"id":"19873821","t":"plex","type":"Immeuble à revenus","adr":"66, 116e Avenue","p":7250000,"ch":null,"sdb":null,"terrain":null,"u":null,"rev":432900,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/19873821","lng":-74.01662240000002,"lat":45.809310400000015},{"id":"20528021","t":"plex","type":"Immeuble à revenus","adr":"64, 116e Avenue","p":7250000,"ch":null,"sdb":null,"terrain":null,"u":null,"rev":436692,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/20528021","lng":-74.01542240000002,"lat":45.81021040000002},{"id":"11287116","t":"terrain","type":"Terre","adr":"boulevard des Hauteurs","p":2400000,"ch":null,"sdb":null,"terrain":"4 100 071 pc","u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/11287116","lng":-74.02003039999997,"lat":45.82541789999999},{"id":"28356791","t":"terrain","type":"Terrain","adr":"51, boulevard des Hauteurs","p":1600000,"ch":null,"sdb":null,"terrain":"34 421 pc","u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/28356791","lng":-74.01523039999998,"lat":45.82361789999999},{"id":"22591618","t":"plex","type":"Immeuble à revenus","adr":"385 - 439, Rue du Maçon","p":11700000,"ch":null,"sdb":null,"terrain":null,"u":null,"rev":674412,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/22591618","lng":-74.04486596770965,"lat":45.80013510122005},{"id":"10165878","t":"plex","type":"Immeuble à revenus","adr":"789 - 799, boulevard des Seigneurs-Dumont","p":1799000,"ch":2,"sdb":1,"terrain":null,"u":null,"rev":96852,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/10165878","lng":-73.9901716,"lat":45.79390480000001},{"id":"10250936","t":"terrain","type":"Terrain","adr":"318, Rue de Saint-Jovite","p":1500000,"ch":null,"sdb":null,"terrain":"5 932 pc","u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/10250936","lng":-73.99823029999999,"lat":45.7672225},{"id":"20055492","t":"terrain","type":"Terre","adr":"314, Rue de Saint-Jovite","p":1000000,"ch":null,"sdb":null,"terrain":"5 944 pc","u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/20055492","lng":-73.99703029999999,"lat":45.768122500000004},{"id":"19390686","t":"terrain","type":"Terrain","adr":"351, Rue De Montigny","p":1000000,"ch":null,"sdb":null,"terrain":"5 151 pc","u":null,"rev":null,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/19390686","lng":-74.0021911,"lat":45.768650200000025},{"id":"23672758","t":"plex","type":"Triplex","adr":"640 - 642, Rue Cadieux","p":759900,"ch":3,"sdb":1,"terrain":null,"u":3,"rev":35580,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/23672758","lng":-73.9969896,"lat":45.7860187},{"id":"18444348","t":"plex","type":"Triplex","adr":"572 - 574, Rue Ouimet","p":729900,"ch":3,"sdb":1,"terrain":null,"u":3,"rev":36840,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/18444348","lng":-73.99439989999999,"lat":45.784733500000016},{"id":"16032283","t":"plex","type":"Triplex","adr":"514 - 518, Rue Saint-Édouard","p":599000,"ch":1,"sdb":1,"terrain":null,"u":3,"rev":44580,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/16032283","lng":-73.99937039999998,"lat":45.78226310000002},{"id":"9060129","t":"plex","type":"Triplex","adr":"439 - 441, Rue Blanchard","p":849995,"ch":2,"sdb":1,"terrain":null,"u":3,"rev":35400,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/9060129","lng":-74.013284,"lat":45.764629300000024},{"id":"27063478","t":"plex","type":"Immeuble à revenus","adr":"443, Rue Saint-Georges","p":499000,"ch":2,"sdb":2,"terrain":null,"u":null,"rev":89040,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/27063478","lng":-74.00471570000002,"lat":45.78942790000002},{"id":"27394325","t":"plex","type":"Duplex","adr":"234 - 238, Rue Scott","p":549900,"ch":2,"sdb":1,"terrain":null,"u":2,"rev":37080,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/27394325","lng":-74.00257629999999,"lat":45.788950399999976},{"id":"13582236","t":"plex","type":"Immeuble à revenus","adr":"886, Rue Laviolette","p":940000,"ch":null,"sdb":null,"terrain":null,"u":null,"rev":79820,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/13582236","lng":-74.0091175,"lat":45.787209700000005},{"id":"11193905","t":"plex","type":"Immeuble à revenus","adr":"9 - 17, boulevard Lajeunesse Ouest","p":1730000,"ch":null,"sdb":null,"terrain":null,"u":null,"rev":83700,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/11193905","lng":-74.03131080000003,"lat":45.78659640000001},{"id":"11167233","t":"plex","type":"Immeuble à revenus","adr":"291, Rue Aubry","p":1150000,"ch":null,"sdb":null,"terrain":null,"u":null,"rev":69240,"url":"https://www.centris.ca/fr/propriete~a-vendre~saint-jerome/11167233","lng":-74.00334029999999,"lat":45.792066499999976}];
+  // secteur approximatif d'après la position (pour le filtre du questionnaire)
+  LISTINGS.forEach(function(l){
+    if (l.lat == null) { l.s = null; return; }
+    l.s = l.lng < -74.035 ? 'Bellefeuille' : l.lat > 45.792 ? 'Lafontaine' : l.lat < 45.766 ? 'Saint-Antoine' : 'Centre-ville';
+  });
   var ICONS = {
     maison: '<path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-6h6v6"/>',
     condo: '<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/>',
-    plex: '<rect x="3" y="8" width="8" height="13"/><rect x="13" y="3" width="8" height="18"/>'
+    plex: '<rect x="3" y="8" width="8" height="13"/><rect x="13" y="3" width="8" height="18"/>',
+    terrain: '<path d="m3 20 6-11 4 7 3-4 5 8z"/>'
   };
-  var PHOTO = { maison: 'assets/maisons-saint-jerome.webp', condo: 'assets/saint-jerome-centre-ville.webp', plex: 'assets/immeuble-saint-jerome.webp' };
+  var PHOTO = { maison: 'assets/maisons-saint-jerome.webp', condo: 'assets/saint-jerome-centre-ville.webp', plex: 'assets/immeuble-saint-jerome.webp', terrain: 'assets/saint-jerome-centre-ville.webp' };
   function photoPos(i){ return ['20% 60%', '50% 60%', '80% 60%', '35% 40%', '65% 40%'][i % 5]; }
-  var TINT = { maison: 'linear-gradient(135deg,#C4A47E,#8a6f4e)', condo: 'linear-gradient(135deg,#3a3a3a,#1a1a1a)', plex: 'linear-gradient(135deg,#a88a63,#3d3325)' };
-  var filt = { t: 'tous', lo: 150000, hi: 1200000, secteurs: [] };
-  var map = null, markers = [], listEl = $('#list'), mcount = $('#mcount');
-
+  var filt = { t: 'tous', lo: PMIN, hi: PMAX, secteurs: [] };
+  var map = null, markers = [], listEl = $('#list'), mcount = $('#mcount'), PAGE = 12, limit = PAGE;
+  var esc = function(t){ return String(t).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  function details(l){
+    var d = [];
+    if (l.ch) d.push(l.ch + ' ch.');
+    if (l.sdb) d.push(l.sdb + ' sdb');
+    if (l.terrain && l.t === 'terrain') d.push(l.terrain);
+    if (l.rev) d.push('revenus ' + k$(l.rev) + '/an');
+    return d.join(' · ');
+  }
   function matches(l, f){
-    return (f.t === 'tous' || l.t === f.t) && l.p >= f.lo && l.p <= f.hi && (!f.secteurs.length || f.secteurs.indexOf(l.s) > -1);
+    return (f.t === 'tous' || l.t === f.t) && l.p >= f.lo && (f.hi >= PMAX || l.p <= f.hi) && (!f.secteurs.length || f.secteurs.indexOf(l.s) > -1);
   }
   function initMap(){
     if (map || !window.L) return;
-    map = L.map('map', { scrollWheelZoom: false, zoomControl: true }).setView([45.795, -74.03], 12);
+    map = L.map('map', { scrollWheelZoom: false, zoomControl: true }).setView([45.785, -74.01], 13);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(map);
     LISTINGS.forEach(function(l, i){
+      if (l.lat == null) return;
       var icon = L.divIcon({ className: '', html: '<span class="pin ' + l.t + '" data-i="' + i + '">' + k$(l.p) + '</span>', iconSize: [0, 0] });
       var m = L.marker([l.lat, l.lng], { icon: icon, riseOnHover: true });
-      m.bindPopup('<div class="pop"><div class="ill" style="background-image:url(' + PHOTO[l.t] + ');background-position:' + photoPos(i) + '"><small>Illustration</small></div><b>' + money(l.p) + '</b><br>' + l.titre + '<br><span style="color:#6b665f">' + l.s + ' · ' + l.ch + ' ch. · ' + l.sdb + ' sdb</span><br><a href="#" data-ask="' + i + '">Demander une visite →</a></div>');
+      m.bindPopup('<div class="pop"><div class="ill" style="background-image:url(' + PHOTO[l.t] + ');background-position:' + photoPos(i) + '"><small>Illustration</small></div><b>' + money(l.p) + '</b><br>' + esc(l.type) + ' · ' + esc(l.adr) + '<br><span style="color:#6b665f">' + esc(details(l)) + '</span><br><a href="' + esc(l.url) + '" target="_blank" rel="noopener">Voir la fiche Centris →</a><br><a href="tel:+15144440204">Visiter avec Christine →</a></div>');
       m.on('mouseover', function(){ hl(i, true); }); m.on('mouseout', function(){ hl(i, false); });
       markers[i] = m;
-    });
-    map.on('popupopen', function(e){
-      var a = e.popup.getElement().querySelector('[data-ask]');
-      if (a) a.addEventListener('click', function(ev){ ev.preventDefault(); window.location.href = 'tel:+15144440204'; });
     });
     render(true);
   }
@@ -1186,25 +1183,32 @@ footer .soc{display:flex;flex-wrap:wrap;gap:10px 18px}
   function render(fit){
     var shown = [];
     LISTINGS.forEach(function(l, i){
-      var ok = matches(l, filt);
-      if (map) { if (ok && !map.hasLayer(markers[i])) markers[i].addTo(map); if (!ok && map.hasLayer(markers[i])) map.removeLayer(markers[i]); }
+      var ok = matches(l, filt), m = markers[i];
+      if (map && m) { if (ok && !map.hasLayer(m)) m.addTo(map); if (!ok && map.hasLayer(m)) map.removeLayer(m); }
       if (ok) shown.push(i);
     });
     mcount.textContent = shown.length;
     shown.sort(function(a, b){ return LISTINGS[a].p - LISTINGS[b].p; });
-    listEl.innerHTML = shown.length ? shown.map(function(i){
+    var vis = shown.slice(0, limit);
+    listEl.innerHTML = shown.length ? vis.map(function(i){
       var l = LISTINGS[i];
-      return '<button type="button" class="item" data-i="' + i + '"><span class="ph" style="background-image:url(' + PHOTO[l.t] + ');background-position:' + photoPos(i) + '"><small>Illustration</small></span><span><b>' + money(l.p) + '</b><span class="t">' + l.titre + '</span><span class="m">' + l.s + ' · ' + l.ch + ' ch. · ' + l.sdb + ' sdb' + (l.u ? ' · ' + l.u + ' log.' : '') + '</span></span></button>';
-    }).join('') : '<div class="empty">Aucune propriété dans ces critères pour l’instant.<br><a href="#" data-go-buy style="color:var(--or);font-weight:600">Recevoir une alerte dès qu’il y en a une →</a></div>';
+      return '<button type="button" class="item" data-i="' + i + '"><span class="ph" style="background-image:url(' + PHOTO[l.t] + ');background-position:' + photoPos(i) + '"><small>Illustration</small></span><span><b>' + money(l.p) + '</b><span class="t">' + esc(l.type) + ' · ' + esc(l.adr) + '</span><span class="m">' + esc(details(l) || 'Détails sur Centris') + (l.lat == null ? ' · <em>non localisée sur la carte</em>' : '') + '</span></span></button>';
+    }).join('') + (shown.length > limit ? '<button type="button" class="more" id="more">Voir ' + Math.min(PAGE, shown.length - limit) + ' propriétés de plus (' + (shown.length - limit) + ' restantes)</button>' : '')
+    : '<div class="empty">Aucune propriété dans ces critères pour l’instant.<br><a href="#" data-go-buy style="color:var(--or);font-weight:600">Recevoir une alerte dès qu’il y en a une →</a></div>';
     $$('.item', listEl).forEach(function(b){
-      var i = +b.dataset.i;
+      var i = +b.dataset.i, l = LISTINGS[i];
       b.addEventListener('mouseenter', function(){ hl(i, true); }); b.addEventListener('mouseleave', function(){ hl(i, false); });
-      b.addEventListener('click', function(){ if (!map) return; map.flyTo(markers[i].getLatLng(), 15, { duration: .8 }); markers[i].openPopup(); });
+      b.addEventListener('click', function(){
+        if (!map || !markers[i]) { window.open(l.url, '_blank', 'noopener'); return; }
+        map.flyTo(markers[i].getLatLng(), 16, { duration: .8 }); markers[i].openPopup();
+      });
     });
+    var more = $('#more'); if (more) more.addEventListener('click', function(){ limit += PAGE; render(false); });
     var gb = $('[data-go-buy]', listEl); if (gb) gb.addEventListener('click', function(e){ e.preventDefault(); goTo(stage); go(1); stop(); });
-    if (map && fit && shown.length) {
-      var b = L.latLngBounds(shown.map(function(i){ return [LISTINGS[i].lat, LISTINGS[i].lng]; }));
-      map.flyToBounds(b.pad(.25), { duration: reduce ? 0 : .9, maxZoom: 14 });
+    var pts = shown.filter(function(i){ return LISTINGS[i].lat != null; });
+    if (map && fit && pts.length) {
+      var b = L.latLngBounds(pts.map(function(i){ return [LISTINGS[i].lat, LISTINGS[i].lng]; }));
+      map.flyToBounds(b.pad(.15), { duration: reduce ? 0 : .9, maxZoom: 15 });
     }
     return shown.length;
   }
@@ -1212,10 +1216,10 @@ footer .soc{display:flex;flex-wrap:wrap;gap:10px 18px}
   new IntersectionObserver(function(es, o){ es.forEach(function(e){ if (e.isIntersecting) { initMap(); o.disconnect(); } }); }, { rootMargin: '400px' }).observe($('#map'));
 
   var mapDual = dual($('#mdual'), function(lo, hi, all){
-    filt.lo = lo; filt.hi = hi; $('#mlabel').textContent = rangeText(lo, hi, all, 150000, 1200000);
+    filt.lo = lo; filt.hi = hi; limit = PAGE; $('#mlabel').textContent = rangeText(lo, hi, all, PMIN, PMAX);
     clearTimeout(mapDual && mapDual.t); if (mapDual) mapDual.t = setTimeout(function(){ render(true); }, 200); else render(false);
   });
-  $$('#ftype input').forEach(function(r){ r.addEventListener('change', function(){ filt.t = r.value; render(true); }); });
+  $$('#ftype input').forEach(function(r){ r.addEventListener('change', function(){ filt.t = r.value; limit = PAGE; render(true); }); });
   function setMapType(t){ var r = $('#ftype input[value="' + t + '"]'); if (r) { r.checked = true; filt.t = t; render(true); } }
 
   /* Acheteur → alimente la carte */
@@ -1225,7 +1229,7 @@ footer .soc{display:flex;flex-wrap:wrap;gap:10px 18px}
   $$('input[name=secteurs]', fa).forEach(function(c){ c.addEventListener('change', function(){ buy.secteurs = $$('input[name=secteurs]:checked', fa).map(function(x){ return x.value; }); buyCount(); }); });
   dual($('[data-dual]', fa), function(lo, hi, all){
     buy.lo = lo; buy.hi = hi;
-    $('.rlabel', fa).textContent = rangeText(lo, hi, all, 150000, 1200000);
+    $('.rlabel', fa).textContent = rangeText(lo, hi, all, PMIN, PMAX);
     fa.querySelector('[name=budget]').value = k$(lo) + ' – ' + k$(hi);
     buyCount();
   });
