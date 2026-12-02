@@ -328,6 +328,7 @@ section.pad{padding:120px 0}
 .filters .count b{color:var(--or);font-size:1.3rem}
 .mapgrid{display:grid;grid-template-columns:1fr 380px;gap:18px;height:640px}
 #map{border-radius:22px;overflow:hidden;background:#e9e4dc;height:100%;z-index:1}
+#map .leaflet-tile-pane{filter:grayscale(.5) sepia(.15) contrast(.95) brightness(1.03)}
 .list{overflow:auto;display:flex;flex-direction:column;gap:12px;padding-right:4px;scrollbar-width:thin}
 .item{display:grid;grid-template-columns:92px 1fr;gap:14px;background:#fff;border:1.5px solid transparent;border-radius:18px;padding:10px;cursor:pointer;transition:all .3s var(--ease);text-align:left;width:100%}
 .item:hover,.item.hl{border-color:var(--or);transform:translateX(-3px);box-shadow:0 14px 30px -18px rgba(0,0,0,.35)}
@@ -349,9 +350,10 @@ section.pad{padding:120px 0}
 .pop a{display:inline-block;margin-top:8px;color:var(--or);font-weight:600}
 
 /* ---------- À propos ---------- */
-.about .wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:90px;align-items:center}
+.about .wrap{display:grid;grid-template-columns:340px 1fr;gap:90px;align-items:start;max-width:1120px}
+.about .photo{position:sticky;top:110px}
 .photo{position:relative}
-.photo img{border-radius:var(--r);width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center 20%}
+.photo img{border-radius:var(--r);width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:center 15%}
 .photo::before{content:"";position:absolute;inset:28px -28px -28px 28px;border:1.5px solid var(--or);border-radius:var(--r);z-index:-1}
 .about h2{font-size:clamp(2rem,3.6vw,3.1rem);margin:18px 0 22px}
 .about p.txt{color:var(--gris);font-size:1.02rem;line-height:1.85;margin-bottom:16px}
@@ -415,7 +417,7 @@ footer .soc{display:flex;flex-wrap:wrap;gap:10px 18px}
 @media (max-width:1000px){
   .nav{display:none}
   .about .wrap,.faq .wrap{grid-template-columns:1fr;gap:48px}
-  .about .photo{max-width:460px}
+  .about .photo{max-width:340px;position:relative;top:0}
   .faq .side{position:static}
   .mapgrid{grid-template-columns:1fr;height:auto}
   #map{height:440px}
@@ -1121,9 +1123,9 @@ footer .soc{display:flex;flex-wrap:wrap;gap:10px 18px}
   function initMap(){
     if (map || !window.L) return;
     map = L.map('map', { scrollWheelZoom: false, zoomControl: true }).setView([45.795, -74.03], 12);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      maxZoom: 19, subdomains: 'abcd',
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(map);
     LISTINGS.forEach(function(l, i){
       var icon = L.divIcon({ className: '', html: '<span class="pin ' + l.t + '" data-i="' + i + '">' + k$(l.p) + '</span>', iconSize: [0, 0] });
