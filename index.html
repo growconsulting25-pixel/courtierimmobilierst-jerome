@@ -241,7 +241,8 @@ html.locked,html.locked body{overflow:hidden;height:100%;overscroll-behavior:non
 .step p.q{font-size:11.5px;font-weight:600;color:var(--gris);margin:0 0 7px}
 .skip{display:block;margin:10px auto 0;font-size:12.5px;color:var(--gris);text-decoration:underline;text-underline-offset:3px}
 .skip:hover{color:var(--texte)}
-.single input{width:100%;accent-color:var(--or);height:28px}
+.dual.single{margin-bottom:16px}
+.dual.single input{pointer-events:auto}
 .idk{font-size:12.5px;color:var(--gris);display:flex;align-items:center;gap:6px;cursor:pointer}
 .idk input{accent-color:var(--or)}
 .hint{display:flex;gap:10px;align-items:flex-start;background:var(--creme);border-radius:12px;padding:10px 12px;font-size:.8rem;line-height:1.45;color:var(--gris);margin:4px 0 14px}
@@ -590,8 +591,7 @@ footer .soc{display:flex;flex-wrap:wrap;gap:10px 18px}
             <p class="sub">Une idée approximative suffit.</p>
             <input type="hidden" name="prix_souhaite" value="">
             <div class="range-out"><b id="v-prix-out">450 k$</b><label class="idk"><input type="checkbox" id="v-idk"> Je ne sais pas</label></div>
-            <div class="single"><input type="range" id="v-prix" min="150000" max="1500000" step="5000" value="450000" aria-label="Prix espéré"></div>
-            <p class="hint" id="v-hint"></p>
+            <div class="dual single"><div class="track"></div><div class="fill" id="v-fill"></div><input type="range" id="v-prix" min="150000" max="1500000" step="5000" value="450000" aria-label="Prix espéré"></div>
             <p class="q">Quand aimeriez-vous vendre&nbsp;?</p>
             <div class="chips sm"><span class="chip"><input type="radio" data-stay name="echeancier" id="v-e1" value="Moins de 3 mois"><label for="v-e1">Moins de 3 mois</label></span><span class="chip"><input type="radio" data-stay name="echeancier" id="v-e2" value="3 à 6 mois"><label for="v-e2">3 à 6 mois</label></span><span class="chip"><input type="radio" data-stay name="echeancier" id="v-e3" value="6 à 12 mois"><label for="v-e3">6 à 12 mois</label></span><span class="chip"><input type="radio" data-stay name="echeancier" id="v-e4" value="Je m’informe"><label for="v-e4">Je m’informe</label></span></div>
             <button type="button" class="go next">Continuer <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
@@ -1265,34 +1265,18 @@ footer .soc{display:flex;flex-wrap:wrap;gap:10px 18px}
 
 
   /* =====================================================
-     VENDEUR : prix espéré + indice du marché
+     VENDEUR : prix espéré
      ===================================================== */
   (function(){
-    var fv = $('#f-vendre'), range = $('#v-prix'), out = $('#v-prix-out'), hint = $('#v-hint'), idk = $('#v-idk'), hid = fv.querySelector('[name=prix_souhaite]');
-    var MAP = { 'Maison': 'maison', 'Condo': 'condo', 'Plex': 'plex', 'Terrain / chalet': 'terrain' };
-    var NOMS = { maison: 'maisons', condo: 'condos', plex: 'plex', terrain: 'terrains' };
-    function median(a){ a = a.slice().sort(function(x, y){ return x - y; }); var m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; }
+    var fv = $('#f-vendre'), range = $('#v-prix'), out = $('#v-prix-out'), fill = $('#v-fill'), idk = $('#v-idk'), hid = fv.querySelector('[name=prix_souhaite]');
     function upd(){
-      var v = +range.value, t = MAP[(fv.querySelector('[name=type]:checked') || {}).value] || 'maison';
-      out.textContent = idk.checked ? 'À déterminer' : k$(v);
-      hid.value = idk.checked ? 'Ne sait pas' : k$(v);
+      var v = +range.value, pct = (v - range.min) / (range.max - range.min) * 100;
+      fill.style.left = '0'; fill.style.right = (100 - pct) + '%';
+      out.textContent = idk.checked ? 'À déterminer' : (v >= +range.max ? k$(v) + ' et +' : k$(v));
+      hid.value = idk.checked ? 'Ne sait pas' : out.textContent;
       range.parentNode.classList.toggle('off', idk.checked);
-      var prix = LISTINGS.filter(function(l){ return l.t === t && l.p < 3000000; }).map(function(l){ return l.p; });
-      if (prix.length < 3) { hint.innerHTML = ''; hint.style.display = 'none'; return; }
-      hint.style.display = '';
-      var med = median(prix), ecart = Math.round((v - med) / med * 100);
-      var pos = idk.checked ? 'Christine vous donnera un prix précis, basé sur les ventes comparables.'
-        : Math.abs(ecart) <= 7 ? 'Votre prix est <b>dans la moyenne</b> du marché.'
-        : ecart > 0 ? 'Votre prix est environ <b>' + ecart + ' % au-dessus</b> de la médiane.'
-        : 'Votre prix est environ <b>' + (-ecart) + ' % sous</b> la médiane.';
-      hint.innerHTML = '<span>💡</span><span>Indice : à Saint-Jérôme, le prix médian des ' + NOMS[t] + ' à vendre est d’environ <b>' + k$(med) + '</b> (' + prix.length + ' inscriptions). ' + pos + '</span>';
     }
     range.addEventListener('input', upd); idk.addEventListener('change', upd);
-    $$('[name=type]', fv).forEach(function(r){ r.addEventListener('change', function(){
-      var t = MAP[r.value], prix = LISTINGS.filter(function(l){ return l.t === t && l.p < 3000000; }).map(function(l){ return l.p; });
-      if (prix.length >= 3) range.value = Math.round(median(prix) / 5000) * 5000;
-      upd();
-    }); });
     upd();
   })();
 
