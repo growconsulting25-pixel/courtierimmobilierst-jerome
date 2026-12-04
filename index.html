@@ -236,6 +236,18 @@ html.locked,html.locked body{overflow:hidden;height:100%;overscroll-behavior:non
 .opt input:checked + label .ic svg{stroke:#fff}
 .opt input:focus-visible + label{outline:2px solid var(--or);outline-offset:2px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chips.sm{gap:6px;margin-bottom:12px}
+.chips.sm .chip label{padding:8px 12px;font-size:.82rem}
+.step p.q{font-size:11.5px;font-weight:600;color:var(--gris);margin:0 0 7px}
+.skip{display:block;margin:10px auto 0;font-size:12.5px;color:var(--gris);text-decoration:underline;text-underline-offset:3px}
+.skip:hover{color:var(--texte)}
+.single input{width:100%;accent-color:var(--or);height:28px}
+.idk{font-size:12.5px;color:var(--gris);display:flex;align-items:center;gap:6px;cursor:pointer}
+.idk input{accent-color:var(--or)}
+.hint{display:flex;gap:10px;align-items:flex-start;background:var(--creme);border-radius:12px;padding:10px 12px;font-size:.8rem;line-height:1.45;color:var(--gris);margin:4px 0 14px}
+.hint b{color:var(--texte)}
+.hint.off{opacity:.45}
+.single.off{opacity:.35;pointer-events:none}
 .chip{position:relative}
 .chip input{position:absolute;opacity:0;pointer-events:none}
 .chip label{display:inline-block;padding:10px 15px;border:1.5px solid var(--ligne);border-radius:999px;font-size:.86rem;font-weight:500;cursor:pointer;transition:all .25s var(--ease)}
@@ -529,12 +541,12 @@ footer .soc{display:flex;flex-wrap:wrap;gap:10px 18px}
         </div>
       </div>
 
-      <form class="panel" id="f-vendre" name="vendeur-st-jerome" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate data-total="4">
+      <form class="panel" id="f-vendre" name="vendeur-st-jerome" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate data-total="5">
         <input type="hidden" name="form-name" value="vendeur-st-jerome">
         <p class="hp"><label>Ne pas remplir <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
         <div class="p-head">
           <button type="button" class="back"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>Retour</button>
-          <span style="display:flex;align-items:center"><small class="count">Étape 1 de 4</small><button type="button" class="sheet-close" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span>
+          <span style="display:flex;align-items:center"><small class="count">Étape 1 de 5</small><button type="button" class="sheet-close" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span>
         </div>
         <div class="bar"><i></i></div>
         <div class="steps">
@@ -562,14 +574,27 @@ footer .soc{display:flex;flex-wrap:wrap;gap:10px 18px}
             </div>
           </fieldset>
           <fieldset class="step">
-            <h3>Quand aimeriez-vous vendre&nbsp;?</h3>
-            <p class="sub">Pour vous proposer le bon plan.</p>
-            <div class="opts">
-              <div class="opt"><input type="radio" name="echeancier" id="v-e1" value="Moins de 3 mois"><label for="v-e1"><span class="ic"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>Moins de 3 mois</label></div>
-              <div class="opt"><input type="radio" name="echeancier" id="v-e2" value="3 à 6 mois"><label for="v-e2"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>3 à 6 mois</label></div>
-              <div class="opt"><input type="radio" name="echeancier" id="v-e3" value="6 à 12 mois"><label for="v-e3"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>6 à 12 mois</label></div>
-              <div class="opt"><input type="radio" name="echeancier" id="v-e4" value="Je m'informe"><label for="v-e4"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span>Je m’informe</label></div>
-            </div>
+            <h3>Parlez-nous de la propriété</h3>
+            <p class="sub">Trois clics, pour une évaluation plus juste.</p>
+            <p class="q">Chambres</p>
+            <div class="chips sm"><span class="chip"><input type="radio" data-stay name="chambres" id="v-c1" value="1"><label for="v-c1">1</label></span><span class="chip"><input type="radio" data-stay name="chambres" id="v-c2" value="2"><label for="v-c2">2</label></span><span class="chip"><input type="radio" data-stay name="chambres" id="v-c3" value="3"><label for="v-c3">3</label></span><span class="chip"><input type="radio" data-stay name="chambres" id="v-c4" value="4"><label for="v-c4">4</label></span><span class="chip"><input type="radio" data-stay name="chambres" id="v-c5" value="5 et +"><label for="v-c5">5 et +</label></span></div>
+            <p class="q">Superficie habitable</p>
+            <div class="chips sm"><span class="chip"><input type="radio" data-stay name="superficie" id="v-sf1" value="Moins de 1 000 pi²"><label for="v-sf1">Moins de 1 000 pi²</label></span><span class="chip"><input type="radio" data-stay name="superficie" id="v-sf2" value="1 000 à 1 500 pi²"><label for="v-sf2">1 000 à 1 500 pi²</label></span><span class="chip"><input type="radio" data-stay name="superficie" id="v-sf3" value="1 500 à 2 000 pi²"><label for="v-sf3">1 500 à 2 000 pi²</label></span><span class="chip"><input type="radio" data-stay name="superficie" id="v-sf4" value="Plus de 2 000 pi²"><label for="v-sf4">Plus de 2 000 pi²</label></span><span class="chip"><input type="radio" data-stay name="superficie" id="v-sf5" value="Je ne sais pas"><label for="v-sf5">Je ne sais pas</label></span></div>
+            <p class="q">État général</p>
+            <div class="chips sm"><span class="chip"><input type="radio" data-stay name="etat" id="v-et1" value="À rafraîchir"><label for="v-et1">À rafraîchir</label></span><span class="chip"><input type="radio" data-stay name="etat" id="v-et2" value="Bon état"><label for="v-et2">Bon état</label></span><span class="chip"><input type="radio" data-stay name="etat" id="v-et3" value="Rénovée récemment"><label for="v-et3">Rénovée récemment</label></span><span class="chip"><input type="radio" data-stay name="etat" id="v-et4" value="Neuve"><label for="v-et4">Neuve</label></span></div>
+            <button type="button" class="go next">Continuer <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            <button type="button" class="skip next">Passer cette étape</button>
+          </fieldset>
+          <fieldset class="step">
+            <h3>Prix espéré et délai</h3>
+            <p class="sub">Une idée approximative suffit.</p>
+            <input type="hidden" name="prix_souhaite" value="">
+            <div class="range-out"><b id="v-prix-out">450 k$</b><label class="idk"><input type="checkbox" id="v-idk"> Je ne sais pas</label></div>
+            <div class="single"><input type="range" id="v-prix" min="150000" max="1500000" step="5000" value="450000" aria-label="Prix espéré"></div>
+            <p class="hint" id="v-hint"></p>
+            <p class="q">Quand aimeriez-vous vendre&nbsp;?</p>
+            <div class="chips sm"><span class="chip"><input type="radio" data-stay name="echeancier" id="v-e1" value="Moins de 3 mois"><label for="v-e1">Moins de 3 mois</label></span><span class="chip"><input type="radio" data-stay name="echeancier" id="v-e2" value="3 à 6 mois"><label for="v-e2">3 à 6 mois</label></span><span class="chip"><input type="radio" data-stay name="echeancier" id="v-e3" value="6 à 12 mois"><label for="v-e3">6 à 12 mois</label></span><span class="chip"><input type="radio" data-stay name="echeancier" id="v-e4" value="Je m’informe"><label for="v-e4">Je m’informe</label></span></div>
+            <button type="button" class="go next">Continuer <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
           </fieldset>
           <fieldset class="step">
             <h3>Où envoyer l’évaluation&nbsp;?</h3>
@@ -1085,7 +1110,7 @@ footer .soc{display:flex;flex-wrap:wrap;gap:10px 18px}
       form.dispatchEvent(new CustomEvent('step', { detail: k }));
     }
     bar.style.width = (1 / TOTAL * 100) + '%';
-    $$('.step input[type=radio]', form).forEach(function(r){ r.addEventListener('change', function(){ setTimeout(function(){ show(n + 1); }, 280); }); });
+    $$('.step input[type=radio]:not([data-stay])', form).forEach(function(r){ r.addEventListener('change', function(){ setTimeout(function(){ show(n + 1); }, 280); }); });
     $$('.next', form).forEach(function(b){ b.addEventListener('click', function(){ show(n + 1); }); });
     back.addEventListener('click', function(){ if (n > 1) show(n - 1); });
     form.addEventListener('submit', function(e){
@@ -1237,6 +1262,39 @@ footer .soc{display:flex;flex-wrap:wrap;gap:10px 18px}
   });
   // si on change le type sur la carte, on retire les secteurs imposés par le questionnaire
   $$('#ftype input').forEach(function(r){ r.addEventListener('change', function(){ filt.secteurs = []; render(true); }); });
+
+
+  /* =====================================================
+     VENDEUR : prix espéré + indice du marché
+     ===================================================== */
+  (function(){
+    var fv = $('#f-vendre'), range = $('#v-prix'), out = $('#v-prix-out'), hint = $('#v-hint'), idk = $('#v-idk'), hid = fv.querySelector('[name=prix_souhaite]');
+    var MAP = { 'Maison': 'maison', 'Condo': 'condo', 'Plex': 'plex', 'Terrain / chalet': 'terrain' };
+    var NOMS = { maison: 'maisons', condo: 'condos', plex: 'plex', terrain: 'terrains' };
+    function median(a){ a = a.slice().sort(function(x, y){ return x - y; }); var m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; }
+    function upd(){
+      var v = +range.value, t = MAP[(fv.querySelector('[name=type]:checked') || {}).value] || 'maison';
+      out.textContent = idk.checked ? 'À déterminer' : k$(v);
+      hid.value = idk.checked ? 'Ne sait pas' : k$(v);
+      range.parentNode.classList.toggle('off', idk.checked);
+      var prix = LISTINGS.filter(function(l){ return l.t === t && l.p < 3000000; }).map(function(l){ return l.p; });
+      if (prix.length < 3) { hint.innerHTML = ''; hint.style.display = 'none'; return; }
+      hint.style.display = '';
+      var med = median(prix), ecart = Math.round((v - med) / med * 100);
+      var pos = idk.checked ? 'Christine vous donnera un prix précis, basé sur les ventes comparables.'
+        : Math.abs(ecart) <= 7 ? 'Votre prix est <b>dans la moyenne</b> du marché.'
+        : ecart > 0 ? 'Votre prix est environ <b>' + ecart + ' % au-dessus</b> de la médiane.'
+        : 'Votre prix est environ <b>' + (-ecart) + ' % sous</b> la médiane.';
+      hint.innerHTML = '<span>💡</span><span>Indice : à Saint-Jérôme, le prix médian des ' + NOMS[t] + ' à vendre est d’environ <b>' + k$(med) + '</b> (' + prix.length + ' inscriptions). ' + pos + '</span>';
+    }
+    range.addEventListener('input', upd); idk.addEventListener('change', upd);
+    $$('[name=type]', fv).forEach(function(r){ r.addEventListener('change', function(){
+      var t = MAP[r.value], prix = LISTINGS.filter(function(l){ return l.t === t && l.p < 3000000; }).map(function(l){ return l.p; });
+      if (prix.length >= 3) range.value = Math.round(median(prix) / 5000) * 5000;
+      upd();
+    }); });
+    upd();
+  })();
 
   /* =====================================================
      CALCULATEUR INVESTISSEUR
