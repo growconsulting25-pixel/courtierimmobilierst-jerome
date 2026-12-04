@@ -592,6 +592,7 @@ footer .soc{display:flex;flex-wrap:wrap;gap:10px 18px}
             <input type="hidden" name="prix_souhaite" value="">
             <div class="range-out"><b id="v-prix-out">450 k$</b><label class="idk"><input type="checkbox" id="v-idk"> Je ne sais pas</label></div>
             <div class="dual single"><div class="track"></div><div class="fill" id="v-fill"></div><input type="range" id="v-prix" min="150000" max="1500000" step="5000" value="450000" aria-label="Prix espéré"></div>
+            <p class="hint" id="v-hint" aria-live="polite"></p>
             <p class="q">Quand aimeriez-vous vendre&nbsp;?</p>
             <div class="chips sm"><span class="chip"><input type="radio" data-stay name="echeancier" id="v-e1" value="Moins de 3 mois"><label for="v-e1">Moins de 3 mois</label></span><span class="chip"><input type="radio" data-stay name="echeancier" id="v-e2" value="3 à 6 mois"><label for="v-e2">3 à 6 mois</label></span><span class="chip"><input type="radio" data-stay name="echeancier" id="v-e3" value="6 à 12 mois"><label for="v-e3">6 à 12 mois</label></span><span class="chip"><input type="radio" data-stay name="echeancier" id="v-e4" value="Je m’informe"><label for="v-e4">Je m’informe</label></span></div>
             <button type="button" class="go next">Continuer <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
@@ -1265,19 +1266,73 @@ footer .soc{display:flex;flex-wrap:wrap;gap:10px 18px}
 
 
   /* =====================================================
-     VENDEUR : prix espéré
+     VENDEUR : prix espéré + indice relatif aux réponses
+     (type, secteur et chambres → comparables ; élargit si trop peu)
      ===================================================== */
   (function(){
-    var fv = $('#f-vendre'), range = $('#v-prix'), out = $('#v-prix-out'), fill = $('#v-fill'), idk = $('#v-idk'), hid = fv.querySelector('[name=prix_souhaite]');
+    var fv = $('#f-vendre'), range = $('#v-prix'), out = $('#v-prix-out'), fill = $('#v-fill'), idk = $('#v-idk'), hint = $('#v-hint'), hid = fv.querySelector('[name=prix_souhaite]');
+    var MAP = { 'Maison': 'maison', 'Condo': 'condo', 'Plex': 'plex', 'Terrain / chalet': 'terrain' };
+    var NOMS = { maison: 'maisons', condo: 'condos', plex: 'plex', terrain: 'terrains' };
+    var ETAT = {
+      'À rafraîchir': 'Une propriété à rafraîchir se vend souvent sous la médiane : Christine vous dira quels petits travaux rapportent le plus.',
+      'Rénovée récemment': 'Des rénovations récentes permettent souvent de viser le haut de la fourchette.',
+      'Neuve': 'Une construction récente se positionne généralement au-dessus de la médiane.'
+    };
+    var touched = false, comp = null;
+    function val(n){ var r = fv.querySelector('[name="' + n + '"]:checked'); return r ? r.value : null; }
+    function median(a){ a = a.slice().sort(function(x, y){ return x - y; }); var m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; }
+
+    // Groupe de comparables : du plus précis au plus large
+    function comparables(){
+      var t = MAP[val('type')] || 'maison', sec = val('secteur'), ch = val('chambres');
+      var nch = ch ? parseInt(ch, 10) : null, plus = ch && ch.indexOf('+') > -1;
+      var base = LISTINGS.filter(function(l){ return l.t === t && l.p < 3000000; });
+      var byCh = function(l){ return !nch || (plus ? l.ch >= nch : l.ch === nch); };
+      var bySec = function(l){ return !sec || l.s === sec; };
+      var essais = [
+        { f: function(l){ return byCh(l) && bySec(l); }, ch: !!nch, sec: !!sec },
+        { f: byCh, ch: !!nch, sec: false },
+        { f: bySec, ch: false, sec: !!sec },
+        { f: function(){ return true; }, ch: false, sec: false }
+      ];
+      for (var i = 0; i < essais.length; i++) {
+        var g = base.filter(essais[i].f);
+        if (g.length >= 3) return { t: t, prix: g.map(function(l){ return l.p; }), ch: essais[i].ch ? ch : null, sec: essais[i].sec ? sec : null };
+      }
+      return null;
+    }
+    function libelle(c){
+      var txt = NOMS[c.t];
+      if (c.ch && c.t !== 'terrain') txt += ' de ' + c.ch + ' chambre' + (c.ch === '1' ? '' : 's');
+      txt += c.sec ? ' à ' + c.sec : ' à Saint-Jérôme';
+      return txt;
+    }
     function upd(){
       var v = +range.value, pct = (v - range.min) / (range.max - range.min) * 100;
       fill.style.left = '0'; fill.style.right = (100 - pct) + '%';
       out.textContent = idk.checked ? 'À déterminer' : (v >= +range.max ? k$(v) + ' et +' : k$(v));
       hid.value = idk.checked ? 'Ne sait pas' : out.textContent;
       range.parentNode.classList.toggle('off', idk.checked);
+      if (!comp) { hint.style.display = 'none'; return; }
+      hint.style.display = '';
+      var med = median(comp.prix), lo = Math.min.apply(null, comp.prix), hi = Math.max.apply(null, comp.prix), ecart = Math.round((v - med) / med * 100);
+      var pos = idk.checked ? 'Christine vous donnera un prix précis, basé sur les ventes comparables.'
+        : Math.abs(ecart) <= 5 ? 'Votre prix est <b>dans la moyenne</b>.'
+        : ecart > 0 ? 'Votre prix est environ <b>' + ecart + ' % au-dessus</b> de la médiane.'
+        : 'Votre prix est environ <b>' + (-ecart) + ' % sous</b> la médiane.';
+      var etat = ETAT[val('etat')] ? ' ' + ETAT[val('etat')] : '';
+      hint.innerHTML = '<span>💡</span><span>Indice : pour les <b>' + libelle(comp) + '</b>, le prix médian demandé est d’environ <b>' + k$(med) + '</b> (de ' + k$(lo) + ' à ' + k$(hi) + ', ' + comp.prix.length + ' inscriptions). ' + pos + etat + '</span>';
     }
-    range.addEventListener('input', upd); idk.addEventListener('change', upd);
-    upd();
+    // recalculer le groupe dès qu'une réponse change ; recaler le curseur tant que la personne n'y a pas touché
+    function refresh(){
+      comp = comparables();
+      if (comp && !touched) range.value = Math.min(+range.max, Math.round(median(comp.prix) / 5000) * 5000);
+      upd();
+    }
+    range.addEventListener('input', function(){ touched = true; upd(); });
+    idk.addEventListener('change', upd);
+    $$('input[type=radio]', fv).forEach(function(r){ r.addEventListener('change', refresh); });
+    refresh();
   })();
 
   /* =====================================================
